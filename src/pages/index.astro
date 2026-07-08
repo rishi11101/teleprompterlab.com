@@ -1,11 +1,617 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const sampleScript = `Welcome to TeleprompterLab.
+
+This is your free, full-screen teleprompter — no sign-up, no limits, and completely private. Everything runs right here in your browser.
+
+Paste or type your script in the box, set your speed and font size, then press Start. A short 3… 2… 1 countdown gives you time to get ready before the text begins to scroll.
+
+Use the spacebar to play or pause. The arrow keys change speed on the fly, and you can mirror the text for a beam-splitter rig.
+
+You're ready. Clear the box, drop in your own words, and go.`;
 ---
 
 <Layout>
-	<Welcome />
+  <!-- ══════════════════════ APP SHELL (editor) ══════════════════════ -->
+  <div id="editor" class="flex min-h-dvh flex-col">
+    <!-- Nav (slim) -->
+    <header class="flex h-13 shrink-0 items-center justify-between border-b border-hairline bg-canvas-soft px-4 sm:px-6">
+      <a href="/" class="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-ink">
+        <span class="grid h-6 w-6 place-items-center rounded-md bg-ink text-canvas">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16M4 12h11M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        TeleprompterLab
+      </a>
+      <span class="hidden items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs text-body ring-1 ring-hairline sm:inline-flex">
+        <span class="h-1.5 w-1.5 rounded-full bg-cyan"></span>
+        100% free · no sign-up
+      </span>
+    </header>
+
+    <!-- Main: heading + script fills viewport -->
+    <main class="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 overflow-hidden px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-6">
+      <!-- soft brand mesh accent -->
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-40 max-w-2xl opacity-50 blur-3xl"
+        style="background: radial-gradient(40% 60% at 20% 30%, rgba(0,124,240,.16), transparent 70%), radial-gradient(40% 60% at 80% 20%, rgba(255,0,128,.12), transparent 70%), radial-gradient(50% 60% at 55% 60%, rgba(80,227,194,.14), transparent 70%);">
+      </div>
+
+      <div class="shrink-0">
+        <h1 class="text-xl font-semibold tracking-tight text-ink sm:text-2xl sm:tracking-[-0.5px]">
+          The free online teleprompter.
+        </h1>
+        <p class="mt-1 max-w-2xl text-sm leading-snug text-body">
+          Adjustable speed, mirror mode, and keyboard control — running entirely in your browser. No sign-up, nothing uploaded.
+        </p>
+      </div>
+
+      <!-- Editor card fills remaining height -->
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-hairline bg-canvas shadow-[0_1px_1px_rgba(0,0,0,.03),0_8px_24px_-12px_rgba(0,0,0,.08)]">
+        <textarea
+          id="script"
+          class="block min-h-0 w-full flex-1 resize-none overscroll-contain border-0 bg-transparent p-5 text-base leading-relaxed text-ink outline-none placeholder:text-mute sm:p-6 sm:text-[17px]"
+          placeholder="Paste or write your script here…"
+          spellcheck="false"
+          autocomplete="off"
+          data-sample={sampleScript}
+          aria-label="Teleprompter script"></textarea>
+      </div>
+    </main>
+
+    <!-- Bottom bar -->
+    <footer class="shrink-0 border-t border-hairline bg-canvas-soft/90 backdrop-blur-md">
+      <div class="mx-auto flex w-full max-w-4xl items-center gap-3 px-4 py-2.5 sm:gap-4 sm:px-6">
+        <!-- stats -->
+        <div class="flex shrink-0 items-center gap-2 font-mono text-xs text-body sm:gap-3">
+          <span><span id="stat-words" class="text-ink" style="font-variant-numeric:tabular-nums">0</span> words</span>
+          <span class="text-hairline-strong">·</span>
+          <span>~<span id="stat-time" class="text-ink" style="font-variant-numeric:tabular-nums">0:00</span></span>
+        </div>
+
+        <!-- inline essential sliders (desktop) -->
+        <div class="ml-2 hidden flex-1 items-center gap-5 md:flex">
+          <label class="flex items-center gap-2">
+            <span class="font-mono text-[11px] text-mute">SPD</span>
+            <input data-bind="speed" type="range" min="60" max="320" step="5" class="w-28" aria-label="Scroll speed (words per minute)" />
+            <span class="w-12 font-mono text-[11px] text-body" style="font-variant-numeric:tabular-nums"><span data-val="speed">140</span> wpm</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <span class="font-mono text-[11px] text-mute">SIZE</span>
+            <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="w-24" aria-label="Font size" />
+            <span class="w-10 font-mono text-[11px] text-body" style="font-variant-numeric:tabular-nums"><span data-val="fontsize">56</span>px</span>
+          </label>
+        </div>
+
+        <div class="ml-auto flex items-center gap-2">
+          <button id="open-settings" type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas-soft-2"
+            aria-label="Open settings" aria-haspopup="dialog">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hidden sm:inline">Settings</span>
+          </button>
+          <button id="start" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-transform hover:scale-[1.02] active:scale-100 sm:text-base">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            Start
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ══════════════════════ BELOW-THE-FOLD CONTENT (placeholder) ══════════════════════ -->
+  <section class="border-t border-hairline bg-canvas">
+    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-20">
+      <p class="font-mono text-xs tracking-wide text-mute">HOW IT WORKS</p>
+      <h2 class="mt-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl sm:tracking-[-0.5px]">
+        Read naturally, hands-free.
+      </h2>
+      <p class="mt-4 text-sm leading-relaxed text-body sm:text-base">
+        <em>Placeholder copy.</em> Paste your script above and press Start — a 3-2-1 countdown gives you
+        a beat to settle before the text begins to scroll. Your words move at a steady, adjustable pace
+        while you look straight down the lens. Tap <kbd class="kbd">Space</kbd> to pause or resume, nudge
+        the speed with the arrow keys mid-take, and flip on mirror mode if you're reading off beam-splitter
+        glass. Everything runs privately in your browser and saves automatically — no account, no uploads,
+        no limits.
+      </p>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ SETTINGS DRAWER ══════════════════════ -->
+  <div id="drawer-overlay" hidden class="fixed inset-0 z-40 bg-black/30 opacity-0 transition-opacity duration-200"></div>
+  <aside id="drawer" inert aria-label="Settings" role="dialog" aria-modal="true"
+    class="fixed inset-y-0 right-0 z-50 flex w-[min(360px,86vw)] flex-col overflow-hidden border-l border-hairline bg-canvas shadow-[0_0_40px_-8px_rgba(0,0,0,.18)]">
+    <div class="flex h-13 shrink-0 items-center justify-between border-b border-hairline px-5">
+      <h2 class="text-sm font-semibold text-ink">Settings</h2>
+      <button id="close-settings" type="button" class="grid h-8 w-8 place-items-center rounded-md text-body transition-colors hover:bg-canvas-soft-2 hover:text-ink" aria-label="Close settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 space-y-6 overflow-y-auto overscroll-contain p-5">
+      <!-- Speed (also primary control on mobile) -->
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="d-speed" class="text-sm font-medium text-ink">Speed</label>
+          <span class="font-mono text-xs text-body" style="font-variant-numeric:tabular-nums"><span data-val="speed">140</span> wpm</span>
+        </div>
+        <input id="d-speed" data-bind="speed" type="range" min="60" max="320" step="5" class="mt-3 w-full" />
+      </div>
+      <!-- Font size -->
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="d-size" class="text-sm font-medium text-ink">Font size</label>
+          <span class="font-mono text-xs text-body" style="font-variant-numeric:tabular-nums"><span data-val="fontsize">56</span> px</span>
+        </div>
+        <input id="d-size" data-bind="fontsize" type="range" min="24" max="140" step="2" class="mt-3 w-full" />
+      </div>
+      <!-- Width -->
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="d-width" class="text-sm font-medium text-ink">Text width</label>
+          <span class="font-mono text-xs text-body" style="font-variant-numeric:tabular-nums"><span data-val="width">72</span> %</span>
+        </div>
+        <input id="d-width" data-bind="width" type="range" min="40" max="100" step="1" class="mt-3 w-full" />
+      </div>
+      <!-- Line height -->
+      <div>
+        <div class="flex items-center justify-between">
+          <label for="d-lh" class="text-sm font-medium text-ink">Line spacing</label>
+          <span class="font-mono text-xs text-body" style="font-variant-numeric:tabular-nums" data-val="lineheight">1.5</span>
+        </div>
+        <input id="d-lh" data-bind="lineheight" type="range" min="1.1" max="2.4" step="0.1" class="mt-3 w-full" />
+      </div>
+
+      <hr class="border-hairline" />
+
+      <!-- Typeface -->
+      <div>
+        <span class="block text-sm font-medium text-ink">Typeface</span>
+        <div class="mt-2 inline-flex rounded-md border border-hairline p-0.5" role="group" aria-label="Typeface">
+          <button data-choice="font" data-value="sans" class="seg rounded-[5px] px-3 py-1 text-sm font-medium" aria-pressed="true">Sans</button>
+          <button data-choice="font" data-value="serif" class="seg rounded-[5px] px-3 py-1 text-sm font-medium" style="font-family:Georgia,serif" aria-pressed="false">Serif</button>
+          <button data-choice="font" data-value="mono" class="seg rounded-[5px] px-3 py-1 font-mono text-sm" aria-pressed="false">Mono</button>
+        </div>
+      </div>
+      <!-- Colors -->
+      <div>
+        <span class="block text-sm font-medium text-ink">Colors</span>
+        <div class="mt-2 inline-flex gap-2.5" role="group" aria-label="Color theme">
+          <button data-choice="theme" data-value="dark"  class="theme-swatch h-8 w-8 rounded-full ring-2 ring-offset-2 ring-offset-canvas" aria-label="White text on black" style="background:#0a0a0a"></button>
+          <button data-choice="theme" data-value="light" class="theme-swatch h-8 w-8 rounded-full ring-1 ring-inset ring-hairline-strong ring-offset-2 ring-offset-canvas" aria-label="Black text on white" style="background:#ffffff"></button>
+          <button data-choice="theme" data-value="amber" class="theme-swatch grid h-8 w-8 place-items-center rounded-full ring-2 ring-offset-2 ring-offset-canvas" aria-label="Amber text on black" style="background:#0a0a0a;color:#f9cb28"><span aria-hidden="true" style="font-weight:700;font-size:13px">A</span></button>
+        </div>
+      </div>
+      <!-- Flip -->
+      <div>
+        <span class="block text-sm font-medium text-ink">Flip</span>
+        <div class="mt-2 flex gap-2">
+          <button data-toggle="mirror" class="toggle rounded-md border border-hairline px-3 py-1.5 text-sm font-medium" aria-pressed="false">Mirror ⇄</button>
+          <button data-toggle="flip" class="toggle rounded-md border border-hairline px-3 py-1.5 text-sm font-medium" aria-pressed="false">Flip ⇅</button>
+        </div>
+        <p class="mt-2 text-xs text-mute">Mirror flips text for beam-splitter teleprompter glass.</p>
+      </div>
+
+      <hr class="border-hairline" />
+
+      <div class="flex items-center justify-between">
+        <button id="clear" type="button" class="rounded-md px-2.5 py-1 text-xs font-medium text-body transition-colors hover:bg-canvas-soft-2 hover:text-ink">Clear script</button>
+        <button id="reset" type="button" class="rounded-md px-2.5 py-1 text-xs font-medium text-body transition-colors hover:bg-canvas-soft-2 hover:text-ink">Reset settings</button>
+      </div>
+      <p class="font-mono text-[11px] leading-relaxed text-mute">
+        <kbd class="kbd">Space</kbd> play · <kbd class="kbd">↑↓</kbd> speed · <kbd class="kbd">+ −</kbd> size · <kbd class="kbd">M</kbd> mirror · <kbd class="kbd">F</kbd> fullscreen · <kbd class="kbd">Esc</kbd> exit
+      </p>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════ TELEPROMPTER RUNTIME ══════════════════════ -->
+  <div id="stage" hidden
+    class="fixed inset-0 z-50 overflow-hidden overscroll-contain bg-[var(--tp-bg)] text-[var(--tp-fg)]"
+    style="--tp-bg:#0a0a0a; --tp-fg:#f5f5f5; --read:42%; color-scheme:dark;">
+
+    <!-- Progress bar -->
+    <div class="absolute inset-x-0 top-0 z-30 h-1 bg-white/10">
+      <div id="progress" class="h-full w-0 bg-[var(--tp-fg)] transition-[width] duration-100 ease-linear"></div>
+    </div>
+
+    <!-- Reading guide -->
+    <div id="guide" class="pointer-events-none absolute inset-x-0 z-20" style="top:var(--read)">
+      <div class="h-px w-full" style="background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tp-fg) 45%,transparent),transparent)"></div>
+      <svg aria-hidden="true" class="absolute left-2 -translate-y-1/2 opacity-70" width="16" height="16" viewBox="0 0 24 24" fill="var(--tp-fg)"><path d="M8 5l11 7-11 7z"/></svg>
+      <svg aria-hidden="true" class="absolute right-2 -translate-y-1/2 opacity-70" width="16" height="16" viewBox="0 0 24 24" fill="var(--tp-fg)"><path d="M16 5L5 12l11 7z"/></svg>
+    </div>
+
+    <!-- Scrolling text -->
+    <div id="scroller" class="absolute inset-0">
+      <div id="track" class="absolute inset-x-0 top-0 will-change-transform">
+        <div id="text" class="mx-auto whitespace-pre-wrap break-words px-6 text-center font-semibold"></div>
+      </div>
+    </div>
+
+    <!-- Countdown -->
+    <div id="countdown" hidden class="absolute inset-0 z-40 grid place-items-center backdrop-blur-sm"
+      style="background:color-mix(in srgb, var(--tp-bg) 78%, transparent)">
+      <span id="count-num" class="font-semibold tabular-nums" style="font-size:clamp(80px,22vw,220px)">3</span>
+    </div>
+
+    <!-- Exit -->
+    <button id="exit" class="tp-fade absolute right-3 top-3 z-40 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-[var(--tp-fg)] backdrop-blur transition hover:bg-white/20" aria-label="Exit (Esc)">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
+    <!-- Control bar -->
+    <div id="controls" class="tp-fade absolute inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-10"
+      style="background:linear-gradient(to top, rgba(0,0,0,.55), transparent)">
+      <div class="mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur-md sm:flex-row sm:items-center">
+        <div class="flex items-center justify-center gap-2">
+          <button id="restart" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Restart (R)">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.34 5.66M4 12V7m0 5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="playpause" class="grid h-14 w-14 place-items-center rounded-full bg-[var(--tp-fg)] text-[var(--tp-bg)] shadow-lg transition hover:scale-105" aria-label="Play/Pause (Space)">
+            <svg id="icon-play" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" aria-hidden="true" hidden width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+          </button>
+          <button data-toggle="mirror" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Mirror (M)" aria-pressed="false">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="flex flex-1 items-center gap-4">
+          <div class="flex flex-1 items-center gap-2">
+            <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SPD</span>
+            <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark w-full" aria-label="Speed" />
+            <span data-val="speed" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">140</span>
+          </div>
+          <div class="flex flex-1 items-center gap-2">
+            <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SIZE</span>
+            <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="slider-dark w-full" aria-label="Font size" />
+            <span data-val="fontsize" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">56</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--color-hairline);
+    background: var(--color-canvas);
+    color: var(--color-body);
+    white-space: nowrap;
+  }
+  .seg { color: var(--color-body); transition: background-color .15s ease, color .15s ease; }
+  .seg[aria-pressed="true"] { background: var(--color-ink); color: var(--color-canvas); }
+  .toggle { color: var(--color-body); transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+  .toggle[aria-pressed="true"] { background: var(--color-ink); color: var(--color-canvas); border-color: var(--color-ink); }
+  .theme-swatch { transition: transform .15s ease; }
+  .theme-swatch:hover { transform: scale(1.08); }
+  .theme-swatch[aria-pressed="true"] { --tw-ring-color: var(--color-link); }
+  /* runtime mirror toggle active */
+  #controls [data-toggle][aria-pressed="true"] { background: var(--tp-fg); color: var(--tp-bg); }
+  /* drawer + overlay open states */
+  #drawer { transform: translateX(100%); transition: transform .22s ease-out; }
+  #drawer.open { transform: translateX(0); }
+  #drawer-overlay.show { opacity: 1; }
+  /* runtime auto-hide */
+  .tp-fade { transition: opacity .35s ease; }
+  #stage.hide-ui .tp-fade { opacity: 0; pointer-events: none; }
+  #stage.hide-ui { cursor: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #drawer, #drawer-overlay, .tp-fade { transition: none; }
+  }
+</style>
+
+<script>
+  // ─────────────────────────── Config ───────────────────────────
+  const THEMES = {
+    dark:  { bg: '#0a0a0a', fg: '#f5f5f5' },
+    light: { bg: '#f7f7f7', fg: '#111111' },
+    amber: { bg: '#0a0a0a', fg: '#f9cb28' },
+  };
+  const FONTS = {
+    sans:  'var(--font-sans)',
+    serif: 'Georgia, "Times New Roman", serif',
+    mono:  'var(--font-mono)',
+  };
+  const LIMITS = { speed: [60, 320], fontsize: [24, 140], width: [40, 100], lineheight: [1.1, 2.4] };
+  const REFLOW = new Set(['fontsize', 'width', 'lineheight', 'font']); // change text height
+  const KEY = 'teleprompterlab:v1';
+  const READ_RATIO = 0.42;
+
+  const defaults = {
+    text: '', speed: 140, fontsize: 56, width: 72, lineheight: 1.5,
+    font: 'sans', theme: 'dark', mirror: false, flip: false,
+  };
+  const state = { ...defaults };
+  const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
+  const $ = (id) => document.getElementById(id);
+
+  // Elements
+  const stage = $('stage');
+  const scriptEl = $('script');
+  const textEl = $('text');
+  const trackEl = $('track');
+  const progressEl = $('progress');
+  const countdownEl = $('countdown');
+  const countNumEl = $('count-num');
+  const drawer = $('drawer');
+  const overlay = $('drawer-overlay');
+
+  // Runtime scroll state
+  let offset = 0, maxOffset = 0, playing = false, rafId = null, lastT = 0;
+
+  // ─────────────────────────── Persistence ───────────────────────────
+  function loadState() {
+    try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* ignore */ }
+    if (typeof state.text !== 'string') state.text = '';
+  }
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+    }, 250);
+  }
+
+  // ─────────────────────────── Stats ───────────────────────────
+  const countWords = (t) => (t.trim().match(/\S+/g) || []).length;
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.round(sec));
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
+  function updateStats() {
+    const words = countWords(state.text);
+    $('stat-words').textContent = words.toLocaleString();
+    $('stat-time').textContent = fmtTime(words > 0 ? (words / state.speed) * 60 : 0);
+  }
+
+  // ─────────────────────────── Control sync ───────────────────────────
+  function syncControls() {
+    document.querySelectorAll('[data-bind]').forEach((el) => { el.value = state[el.dataset.bind]; });
+    document.querySelectorAll('[data-val]').forEach((el) => {
+      const k = el.dataset.val;
+      el.textContent = k === 'lineheight' ? Number(state[k]).toFixed(1) : state[k];
+    });
+    document.querySelectorAll('[data-choice]').forEach((el) =>
+      el.setAttribute('aria-pressed', String(state[el.dataset.choice] === el.dataset.value)));
+    document.querySelectorAll('[data-toggle]').forEach((el) =>
+      el.setAttribute('aria-pressed', String(!!state[el.dataset.toggle])));
+  }
+
+  // ─────────────────────────── Apply styling ───────────────────────────
+  function applyTextStyle() {
+    const t = THEMES[state.theme] || THEMES.dark;
+    stage.style.setProperty('--tp-bg', t.bg);
+    stage.style.setProperty('--tp-fg', t.fg);
+    textEl.style.fontSize = state.fontsize + 'px';
+    textEl.style.lineHeight = String(state.lineheight);
+    textEl.style.fontFamily = FONTS[state.font] || FONTS.sans;
+    textEl.style.maxWidth = state.width + '%';
+    textEl.style.transform = `scale(${state.mirror ? -1 : 1}, ${state.flip ? -1 : 1})`;
+  }
+
+  // ─────────────────────────── Measure / render ───────────────────────────
+  function layout(keepRatio) {
+    const vh = window.innerHeight;
+    const readPx = vh * READ_RATIO;
+    const ratio = keepRatio && maxOffset > 0 ? offset / maxOffset : 0;
+    textEl.style.paddingTop = readPx + 'px';
+    textEl.style.paddingBottom = (vh - readPx) + 'px';
+    maxOffset = Math.max(0, textEl.scrollHeight - vh);
+    offset = keepRatio ? ratio * maxOffset : 0;
+    render();
+  }
+  function render() {
+    trackEl.style.transform = `translate3d(0, ${-offset}px, 0)`;
+    progressEl.style.width = (maxOffset > 0 ? (offset / maxOffset) * 100 : 0) + '%';
+  }
+
+  // ─────────────────────────── Scroll engine ───────────────────────────
+  function pxPerSec() {
+    const words = countWords(state.text);
+    if (words <= 0 || maxOffset <= 0) return 0;
+    return maxOffset / ((words / state.speed) * 60);
+  }
+  function loop(t) {
+    if (lastT === 0) lastT = t;
+    const dt = Math.min(0.05, (t - lastT) / 1000);
+    lastT = t;
+    if (playing) {
+      offset += pxPerSec() * dt;
+      if (offset >= maxOffset) { offset = maxOffset; render(); setPlaying(false); }
+      else render();
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+  function setPlaying(on) {
+    playing = on && maxOffset > 0;
+    $('icon-play').hidden = playing;
+    $('icon-pause').hidden = !playing;
+    if (playing) scheduleHide(); else showUI();
+  }
+
+  // ─────────────────────────── Settings change ───────────────────────────
+  function onSettingChange(key) {
+    if (LIMITS[key]) state[key] = clamp(Number(state[key]), LIMITS[key]);
+    applyTextStyle();
+    if (!stage.hidden && REFLOW.has(key)) layout(true);
+    syncControls();
+    updateStats();
+    save();
+  }
+  const setSpeed = (v) => { state.speed = v; onSettingChange('speed'); };
+  const setFont = (v) => { state.fontsize = v; onSettingChange('fontsize'); };
+  const toggleMirror = () => { state.mirror = !state.mirror; onSettingChange('mirror'); };
+  const toggleFlip = () => { state.flip = !state.flip; onSettingChange('flip'); };
+
+  // ─────────────────────────── Auto-hide controls ───────────────────────────
+  let hideTimer = null;
+  function showUI() {
+    stage.classList.remove('hide-ui');
+    clearTimeout(hideTimer);
+    if (playing) scheduleHide();
+  }
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { if (playing) stage.classList.add('hide-ui'); }, 2600);
+  }
+
+  // ─────────────────────────── Settings drawer ───────────────────────────
+  let lastFocus = null;
+  const drawerOpen = () => drawer.classList.contains('open');
+  function openDrawer() {
+    lastFocus = document.activeElement;
+    overlay.hidden = false;
+    requestAnimationFrame(() => { overlay.classList.add('show'); drawer.classList.add('open'); });
+    drawer.removeAttribute('inert');
+    $('close-settings').focus();
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    overlay.classList.remove('show');
+    drawer.setAttribute('inert', '');
+    setTimeout(() => { overlay.hidden = true; }, 220);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  // ─────────────────────────── Start / countdown / exit ───────────────────────────
+  function openStage() {
+    if (countWords(state.text) === 0) { scriptEl.focus(); return; }
+    if (drawerOpen()) closeDrawer();
+    stage.hidden = false;
+    document.body.style.overflow = 'hidden';
+    textEl.textContent = state.text;
+    applyTextStyle();
+    layout(false);
+    offset = 0; render(); lastT = 0;
+    if (!rafId) rafId = requestAnimationFrame(loop);
+    try { stage.requestFullscreen?.(); } catch { /* ignore */ }
+    runCountdown(() => setPlaying(true));
+    showUI();
+  }
+  function runCountdown(done) {
+    let n = 3;
+    countdownEl.hidden = false;
+    countNumEl.textContent = String(n);
+    const tick = () => {
+      n--;
+      if (n > 0) { countNumEl.textContent = String(n); setTimeout(tick, 800); }
+      else if (n === 0) { countNumEl.textContent = 'GO'; setTimeout(tick, 550); }
+      else { countdownEl.hidden = true; done(); }
+    };
+    setTimeout(tick, 800);
+  }
+  function closeStage() {
+    setPlaying(false);
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    stage.hidden = true;
+    countdownEl.hidden = true;
+    document.body.style.overflow = '';
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch { /* ignore */ } }
+  }
+  function restart() {
+    offset = 0; render();
+    setPlaying(false);
+    runCountdown(() => setPlaying(true));
+  }
+
+  // ─────────────────────────── Wiring ───────────────────────────
+  function init() {
+    loadState();
+    if (!state.text) state.text = scriptEl.dataset.sample || '';
+    scriptEl.value = state.text;
+    applyTextStyle();
+    syncControls();
+    updateStats();
+
+    // Delegated control input (sliders)
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el instanceof HTMLElement && el.dataset.bind) {
+        state[el.dataset.bind] = Number(el.value);
+        onSettingChange(el.dataset.bind);
+      }
+    });
+    // Delegated clicks (choices + toggles)
+    document.addEventListener('click', (e) => {
+      const choice = e.target.closest?.('[data-choice]');
+      if (choice) { state[choice.dataset.choice] = choice.dataset.value; onSettingChange(choice.dataset.choice); return; }
+      const toggle = e.target.closest?.('[data-toggle]');
+      if (toggle) { state[toggle.dataset.toggle] = !state[toggle.dataset.toggle]; onSettingChange(toggle.dataset.toggle); }
+    });
+
+    // Script editing
+    scriptEl.addEventListener('input', () => { state.text = scriptEl.value; updateStats(); save(); });
+    $('clear').addEventListener('click', () => { state.text = ''; scriptEl.value = ''; updateStats(); save(); scriptEl.focus(); });
+    $('reset').addEventListener('click', () => {
+      const text = state.text;
+      Object.assign(state, defaults, { text });
+      applyTextStyle(); syncControls(); updateStats(); save();
+    });
+
+    // Drawer
+    $('open-settings').addEventListener('click', openDrawer);
+    $('close-settings').addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+
+    // Start + runtime actions
+    $('start').addEventListener('click', openStage);
+    $('exit').addEventListener('click', closeStage);
+    $('playpause').addEventListener('click', () => setPlaying(!playing));
+    $('restart').addEventListener('click', restart);
+
+    // Tap text to toggle play; pointer wakes controls
+    $('scroller').addEventListener('click', () => setPlaying(!playing));
+    ['mousemove', 'touchstart', 'pointerdown'].forEach((ev) =>
+      stage.addEventListener(ev, showUI, { passive: true }));
+
+    // Click progress bar to seek
+    progressEl.parentElement.addEventListener('click', (e) => {
+      const rect = progressEl.parentElement.getBoundingClientRect();
+      offset = clamp(((e.clientX - rect.left) / rect.width) * maxOffset, [0, maxOffset]);
+      render();
+      e.stopPropagation();
+    });
+
+    window.addEventListener('resize', () => { if (!stage.hidden) { applyTextStyle(); layout(true); } });
+    document.addEventListener('keydown', onKey);
+  }
+
+  function onKey(e) {
+    // Runtime shortcuts
+    if (!stage.hidden) {
+      switch (e.key) {
+        case ' ': case 'Spacebar': e.preventDefault(); setPlaying(!playing); break;
+        case 'Escape': closeStage(); break;
+        case 'ArrowUp': e.preventDefault(); setSpeed(state.speed + 5); break;
+        case 'ArrowDown': e.preventDefault(); setSpeed(state.speed - 5); break;
+        case 'ArrowRight': e.preventDefault(); offset = clamp(offset + innerHeight * 0.3, [0, maxOffset]); render(); break;
+        case 'ArrowLeft': e.preventDefault(); offset = clamp(offset - innerHeight * 0.3, [0, maxOffset]); render(); break;
+        case '+': case '=': setFont(state.fontsize + 4); break;
+        case '-': case '_': setFont(state.fontsize - 4); break;
+        case 'm': case 'M': toggleMirror(); break;
+        case 'v': case 'V': toggleFlip(); break;
+        case 'r': case 'R': restart(); break;
+        case 'f': case 'F':
+          if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen?.();
+          break;
+      }
+      showUI();
+      return;
+    }
+    // Editor context
+    if (drawerOpen() && e.key === 'Escape') { closeDrawer(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); openStage(); }
+  }
+
+  init();
+</script>
