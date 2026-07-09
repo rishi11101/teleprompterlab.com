@@ -5,7 +5,7 @@ const sampleScript = `Welcome to TeleprompterLab.
 
 This is your free, full-screen teleprompter — no sign-up, no limits, and completely private. Everything runs right here in your browser.
 
-Paste or type your script in the box, set your speed and font size, then press Start. A short 3… 2… 1 countdown gives you time to get ready before the text begins to scroll.
+Paste or type your script in the box, set your speed and font size, then open the teleprompter. It opens paused, so you can get set — press the spacebar or Play when you're ready, and the text begins to scroll.
 
 Use the spacebar to play or pause. The arrow keys change speed on the fly, and you can mirror the text for a beam-splitter rig.
 
@@ -70,23 +70,18 @@ You're ready. Clear the box, drop in your own words, and go.`;
           <span>~<span id="stat-time" class="text-ink" style="font-variant-numeric:tabular-nums">0:00</span></span>
         </div>
 
-        <!-- inline essential sliders (desktop) -->
+        <!-- inline speed slider (desktop) — font size lives in the settings panel -->
         <div class="ml-2 hidden flex-1 items-center gap-5 md:flex">
           <label class="flex items-center gap-2">
-            <span class="font-mono text-[11px] text-mute">SPD</span>
-            <input data-bind="speed" type="range" min="60" max="320" step="5" class="w-28" aria-label="Scroll speed (words per minute)" />
+            <span class="font-mono text-[11px] text-mute">Speed</span>
+            <input data-bind="speed" type="range" min="60" max="320" step="5" class="w-40" aria-label="Scroll speed (words per minute)" />
             <span class="w-12 font-mono text-[11px] text-body" style="font-variant-numeric:tabular-nums"><span data-val="speed">140</span> wpm</span>
-          </label>
-          <label class="flex items-center gap-2">
-            <span class="font-mono text-[11px] text-mute">SIZE</span>
-            <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="w-24" aria-label="Font size" />
-            <span class="w-10 font-mono text-[11px] text-body" style="font-variant-numeric:tabular-nums"><span data-val="fontsize">56</span>px</span>
           </label>
         </div>
 
-        <div class="ml-auto flex items-center gap-2">
+        <div class="ml-auto flex shrink-0 items-center gap-2">
           <button id="open-settings" type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas-soft-2"
+            class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-canvas px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas-soft-2"
             aria-label="Open settings" aria-haspopup="dialog">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2"/>
@@ -95,9 +90,10 @@ You're ready. Clear the box, drop in your own words, and go.`;
             <span class="hidden sm:inline">Settings</span>
           </button>
           <button id="start" type="button"
-            class="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-transform hover:scale-[1.02] active:scale-100 sm:text-base">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            Start
+            class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-4 py-2 text-sm font-medium text-canvas transition-transform hover:scale-[1.02] active:scale-100 sm:px-5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="sm:hidden">Open</span>
+            <span class="hidden sm:inline">Open teleprompter</span>
           </button>
         </div>
       </div>
@@ -112,8 +108,9 @@ You're ready. Clear the box, drop in your own words, and go.`;
         Read naturally, hands-free.
       </h2>
       <p class="mt-4 text-sm leading-relaxed text-body sm:text-base">
-        <em>Placeholder copy.</em> Paste your script above and press Start — a 3-2-1 countdown gives you
-        a beat to settle before the text begins to scroll. Your words move at a steady, adjustable pace
+        <em>Placeholder copy.</em> Paste your script above and press Open teleprompter — it opens paused
+        so you can settle, then tap <kbd class="kbd">Space</kbd> or Play to begin (flip on the optional
+        3-2-1 countdown for a running start). Your words move at a steady, adjustable pace
         while you look straight down the lens. Tap <kbd class="kbd">Space</kbd> to pause or resume, nudge
         the speed with the arrow keys mid-take, and flip on mirror mode if you're reading off beam-splitter
         glass. Everything runs privately in your browser and saves automatically — no account, no uploads,
@@ -190,6 +187,14 @@ You're ready. Clear the box, drop in your own words, and go.`;
           <button data-choice="font" data-value="mono" class="seg rounded-[5px] px-3 py-1 font-mono text-sm" aria-pressed="false">Mono</button>
         </div>
       </div>
+      <!-- Alignment -->
+      <div>
+        <span class="block text-sm font-medium text-ink">Alignment</span>
+        <div class="mt-2 inline-flex rounded-md border border-hairline p-0.5" role="group" aria-label="Text alignment">
+          <button data-choice="align" data-value="left" class="seg rounded-[5px] px-3 py-1 text-sm font-medium" aria-pressed="false">Left</button>
+          <button data-choice="align" data-value="center" class="seg rounded-[5px] px-3 py-1 text-sm font-medium" aria-pressed="true">Center</button>
+        </div>
+      </div>
       <!-- Colors -->
       <div>
         <span class="block text-sm font-medium text-ink">Colors</span>
@@ -236,7 +241,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
     <!-- Scrolling text -->
     <div id="scroller" class="absolute inset-0">
       <div id="track" class="absolute inset-x-0 top-0 will-change-transform">
-        <div id="text" class="mx-auto whitespace-pre-wrap break-words px-6 text-center font-semibold"></div>
+        <div id="text" class="mx-auto whitespace-pre-wrap break-words px-3 font-semibold sm:px-6"></div>
       </div>
     </div>
 
@@ -311,17 +316,12 @@ You're ready. Clear the box, drop in your own words, and go.`;
             </button>
           </div>
 
-          <!-- Middle: sliders (desktop) -->
+          <!-- Middle: speed slider (desktop) -->
           <div class="ml-1 hidden flex-1 items-center gap-5 md:flex">
             <div id="dock-spd" class="flex flex-1 items-center gap-2 transition-opacity">
-              <span class="w-8 shrink-0 font-mono text-[11px] opacity-60">SPD</span>
+              <span class="shrink-0 font-mono text-[11px] opacity-60">Speed</span>
               <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark w-full" aria-label="Speed" />
               <span data-val="speed" class="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-75">140</span>
-            </div>
-            <div class="flex flex-1 items-center gap-2">
-              <span class="w-8 shrink-0 font-mono text-[11px] opacity-60">SIZE</span>
-              <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="slider-dark w-full" aria-label="Font size" />
-              <span data-val="fontsize" class="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-75">56</span>
             </div>
           </div>
           <div class="flex-1 md:hidden"></div>
@@ -341,6 +341,13 @@ You're ready. Clear the box, drop in your own words, and go.`;
             <button data-toggle="mirror" class="dock-btn" aria-label="Mirror (M)" aria-pressed="false">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span class="hidden sm:inline">Mirror</span>
+            </button>
+            <button id="settings-btn" class="dock-btn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="hidden sm:inline">Settings</span>
             </button>
             <button id="fullscreen" class="dock-btn" aria-label="Toggle fullscreen (F)" aria-pressed="false">
               <svg id="icon-fs-enter" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -363,6 +370,129 @@ You're ready. Clear the box, drop in your own words, and go.`;
         <div id="progress" class="h-full w-0 transition-[width] duration-100 ease-linear" style="background:color-mix(in srgb, var(--tp-fg) 55%, var(--tp-bg))"></div>
       </div>
     </div>
+
+    <!-- ══ Runtime settings panel — real-time; lives INSIDE #stage so it survives fullscreen ══ -->
+    <!-- Slight scrim: dims the scroller so the panel reads as focused (kept light → live preview still shows) -->
+    <div id="rt-scrim" hidden class="absolute inset-0 z-[55] bg-black/25 opacity-0 transition-opacity duration-200"></div>
+    <aside id="rt-settings" inert aria-label="Settings" role="dialog" aria-modal="false"
+      class="absolute inset-y-0 right-0 z-[60] flex w-[min(384px,92vw)] flex-col text-white shadow-[0_0_40px_-8px_rgba(0,0,0,.6)] transition-transform duration-200 will-change-transform"
+      style="background:#161616f2; -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-left:1px solid rgba(255,255,255,.1);">
+      <div class="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-5">
+        <h2 class="text-sm font-semibold">Settings</h2>
+        <button id="rt-settings-close" type="button" class="grid h-8 w-8 place-items-center rounded-md text-white/60 transition hover:bg-white/10 hover:text-white" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 divide-y divide-white/10 overflow-y-auto overscroll-contain px-5">
+        <!-- Scrolling -->
+        <section class="py-6">
+          <p class="rt-label">Scrolling</p>
+          <div class="mt-3 flex gap-0.5 rounded-lg bg-white/5 p-0.5" role="group" aria-label="Scroll mode">
+            <button data-choice="mode" data-value="voice" class="rt-seg" aria-pressed="false">Voice</button>
+            <button data-choice="mode" data-value="auto" class="rt-seg" aria-pressed="true">Auto</button>
+            <button data-choice="mode" data-value="manual" class="rt-seg" aria-pressed="false">Manual</button>
+          </div>
+          <div class="mt-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-white/80">Speed</span>
+              <span class="font-mono text-[11px] tabular-nums text-white/60"><span data-val="speed">140</span> wpm</span>
+            </div>
+            <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark mt-2.5 w-full" aria-label="Speed (words per minute)" />
+          </div>
+          <div class="mt-5 flex items-center justify-between">
+            <span class="text-sm text-white/80">Countdown before start</span>
+            <button data-toggle="countdown" class="rt-switch" aria-pressed="false" aria-label="3-2-1 countdown before start"></button>
+          </div>
+        </section>
+
+        <!-- Typography -->
+        <section class="py-6">
+          <p class="rt-label">Typography</p>
+          <div class="mt-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-white/80">Font size</span>
+              <span class="font-mono text-[11px] tabular-nums text-white/60"><span data-val="fontsize">56</span> px</span>
+            </div>
+            <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="slider-dark mt-2.5 w-full" aria-label="Font size" />
+          </div>
+          <div class="mt-5">
+            <span class="text-sm text-white/80">Alignment</span>
+            <div class="mt-2.5 flex gap-0.5 rounded-lg bg-white/5 p-0.5" role="group" aria-label="Text alignment">
+              <button data-choice="align" data-value="left" class="rt-seg" aria-pressed="false">Left</button>
+              <button data-choice="align" data-value="center" class="rt-seg" aria-pressed="true">Center</button>
+            </div>
+          </div>
+          <div class="mt-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-white/80">Line height</span>
+              <span class="font-mono text-[11px] tabular-nums text-white/60" data-val="lineheight">1.5</span>
+            </div>
+            <input data-bind="lineheight" type="range" min="1.1" max="2.4" step="0.1" class="slider-dark mt-2.5 w-full" aria-label="Line height" />
+          </div>
+        </section>
+
+        <!-- Position -->
+        <section class="py-6">
+          <p class="rt-label">Position</p>
+          <div class="mt-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-white/80">Script width</span>
+              <span class="font-mono text-[11px] tabular-nums text-white/60"><span data-val="width">72</span> %</span>
+            </div>
+            <input data-bind="width" type="range" min="0" max="90" step="1" class="slider-dark mt-2.5 w-full" aria-label="Script width" />
+          </div>
+        </section>
+
+        <!-- Read line -->
+        <section class="py-6">
+          <p class="rt-label">Read line</p>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-sm text-white/80">Show read line</span>
+            <button data-toggle="guide" class="rt-switch" aria-pressed="true" aria-label="Show read line"></button>
+          </div>
+          <div class="mt-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-white/80">Position</span>
+              <span class="font-mono text-[11px] tabular-nums text-white/60"><span data-val="readline">42</span> %</span>
+            </div>
+            <input data-bind="readline" type="range" min="0" max="70" step="1" class="slider-dark mt-2.5 w-full" aria-label="Read line position" />
+            <p class="mt-2 text-[11px] text-white/45">Lower % sits nearer the top — closer to a webcam above the screen.</p>
+          </div>
+        </section>
+
+        <!-- Appearance -->
+        <section class="py-6">
+          <p class="rt-label">Appearance</p>
+          <div class="mt-3">
+            <span class="text-sm text-white/80">Theme</span>
+            <div class="mt-2.5 flex gap-2.5" role="group" aria-label="Color theme">
+              <button data-choice="theme" data-value="dark"  class="rt-swatch" aria-label="White text on black" style="background:#0a0a0a"></button>
+              <button data-choice="theme" data-value="light" class="rt-swatch" aria-label="Black text on white" style="background:#ffffff"></button>
+              <button data-choice="theme" data-value="amber" class="rt-swatch grid place-items-center" aria-label="Amber text on black" style="background:#0a0a0a;color:#f9cb28"><span aria-hidden="true" style="font-weight:700;font-size:12px">A</span></button>
+            </div>
+          </div>
+          <div class="mt-5">
+            <span class="text-sm text-white/80">Typeface</span>
+            <div class="mt-2.5 flex gap-0.5 rounded-lg bg-white/5 p-0.5" role="group" aria-label="Typeface">
+              <button data-choice="font" data-value="sans"  class="rt-seg" aria-pressed="true">Sans</button>
+              <button data-choice="font" data-value="serif" class="rt-seg" style="font-family:Georgia,serif" aria-pressed="false">Serif</button>
+              <button data-choice="font" data-value="mono"  class="rt-seg font-mono" aria-pressed="false">Mono</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Flip -->
+        <section class="py-6">
+          <p class="rt-label">Flip</p>
+          <div class="mt-3 flex gap-2">
+            <button data-toggle="mirror" class="rt-toggle" aria-pressed="false">Mirror ⇄</button>
+            <button data-toggle="flip" class="rt-toggle" aria-pressed="false">Flip ⇅</button>
+          </div>
+          <p class="mt-2.5 text-[11px] text-white/45">Mirror flips text for beam-splitter glass.</p>
+        </section>
+      </div>
+    </aside>
   </div>
 </Layout>
 
@@ -402,6 +532,12 @@ You're ready. Clear the box, drop in your own words, and go.`;
     transition: background-color .15s ease, transform .12s ease;
   }
   .dock-primary-btn:hover { background: color-mix(in srgb, var(--tp-fg) 24%, transparent); }
+  /* reserve the widest label ("Pause") so the play/pause pill never resizes → siblings stay put */
+  #pp-label { display: inline-block; min-width: 3.4em; text-align: left; }
+  /* "ready" pulse — draws the eye to Play while the teleprompter sits paused, before the first start */
+  @keyframes pp-ready { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tp-fg) 32%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } }
+  #playpause.ready { animation: pp-ready 1.8s ease-out infinite; }
+  @media (prefers-reduced-motion: reduce) { #playpause.ready { animation: none; } }
   /* runtime dock: secondary circular icon button (restart) */
   .dock-icon-btn {
     color: var(--tp-fg);
@@ -431,6 +567,49 @@ You're ready. Clear the box, drop in your own words, and go.`;
   #drawer { transform: translateX(100%); transition: transform .22s ease-out; }
   #drawer.open { transform: translateX(0); }
   #drawer-overlay.show { opacity: 1; }
+  /* runtime settings panel (always-dark; slides from the right, inside #stage) */
+  #rt-settings { transform: translateX(100%); }
+  #rt-settings.open { transform: translateX(0); }
+  #rt-scrim.show { opacity: 1; }
+  .rt-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: rgba(255, 255, 255, .4); }
+  .rt-seg {
+    flex: 1 1 0; padding: 6px 0; border-radius: 7px;
+    font-size: 13px; font-weight: 600; line-height: 1;
+    color: rgba(255, 255, 255, .55);
+    transition: background-color .15s ease, color .15s ease;
+  }
+  .rt-seg:hover:not([aria-pressed="true"]):not(:disabled) { color: rgba(255, 255, 255, .9); }
+  .rt-seg[aria-pressed="true"] { background: rgba(255, 255, 255, .14); color: #fff; }
+  .rt-seg:disabled { opacity: .3; cursor: not-allowed; }
+  .rt-swatch {
+    height: 30px; width: 30px; border-radius: 9999px;
+    box-shadow: 0 0 0 2px #161616, 0 0 0 3px rgba(255, 255, 255, .15);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .rt-swatch:hover { transform: scale(1.08); }
+  .rt-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #161616, 0 0 0 4px #fff; }
+  .rt-toggle {
+    border-radius: 8px; border: 1px solid rgba(255, 255, 255, .15);
+    padding: 7px 12px; font-size: 13px; font-weight: 600;
+    color: rgba(255, 255, 255, .7);
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .rt-toggle:hover:not([aria-pressed="true"]) { border-color: rgba(255, 255, 255, .3); color: rgba(255, 255, 255, .95); }
+  .rt-toggle[aria-pressed="true"] { background: rgba(255, 255, 255, .92); color: #111; border-color: transparent; }
+  /* iOS-style on/off switch (read line visibility) */
+  .rt-switch {
+    position: relative; width: 40px; height: 22px; flex: none;
+    border-radius: 9999px; background: rgba(255, 255, 255, .15);
+    transition: background-color .15s ease;
+  }
+  .rt-switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 9999px; background: #fff;
+    transition: transform .18s ease;
+  }
+  .rt-switch[aria-pressed="true"] { background: rgba(255, 255, 255, .9); }
+  .rt-switch[aria-pressed="true"]::after { transform: translateX(18px); background: #111; }
+  @media (prefers-reduced-motion: reduce) { .rt-switch, .rt-switch::after { transition: none; } }
   /* runtime auto-hide */
   .tp-fade { transition: opacity .35s ease; }
   #stage.hide-ui .tp-fade { opacity: 0; pointer-events: none; }
@@ -441,7 +620,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
   #stage.hide-ui #controls-wrap { max-height: 0; opacity: 0; pointer-events: none; }
   #stage.hide-ui #controls-card { transform: translateY(40px); }
   @media (prefers-reduced-motion: reduce) {
-    #drawer, #drawer-overlay, .tp-fade, #controls-wrap, #controls-card { transition: none; }
+    #drawer, #drawer-overlay, #rt-settings, #rt-scrim, .tp-fade, #controls-wrap, #controls-card { transition: none; }
   }
 </style>
 
@@ -457,10 +636,9 @@ You're ready. Clear the box, drop in your own words, and go.`;
     serif: 'Georgia, "Times New Roman", serif',
     mono:  'var(--font-mono)',
   };
-  const LIMITS = { speed: [60, 320], fontsize: [24, 140], width: [0, 90], lineheight: [1.1, 2.4] };
-  const REFLOW = new Set(['fontsize', 'width', 'lineheight', 'font']); // change text height
+  const LIMITS = { speed: [60, 320], fontsize: [24, 140], width: [0, 90], lineheight: [1.1, 2.4], readline: [0, 70] };
+  const REFLOW = new Set(['fontsize', 'width', 'lineheight', 'font', 'readline']); // change text/scroll geometry
   const KEY = 'teleprompterlab:v1';
-  const READ_RATIO = 0.42;
 
   // Voice-sync tuning
   const VOICE_TAU = 0.26;   // scroll smoothing time-constant (s) — higher = softer follow
@@ -470,7 +648,8 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const VOICE_RECENT = 4;   // align this many trailing spoken words against the script
 
   const defaults = {
-    text: '', speed: 140, fontsize: 56, width: 72, lineheight: 1.5,
+    text: '', speed: 140, fontsize: 56, width: 72, lineheight: 1.5, align: 'center',
+    readline: 42, guide: true, countdown: false,
     font: 'sans', theme: 'dark', mirror: false, flip: false, mode: 'auto',
   };
   const state = { ...defaults };
@@ -500,6 +679,11 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const voiceDotEl = $('voice-dot');
   const voiceTextEl = $('voice-status-text');
   const dockSpd = $('dock-spd');
+  const settingsPanel = $('rt-settings');
+  const settingsScrim = $('rt-scrim');
+  const settingsBtn = $('settings-btn');
+  const guideEl = $('guide');
+  const playpauseEl = $('playpause');
 
   // Runtime scroll state
   let offset = 0, maxOffset = 0, playing = false, rafId = null, lastT = 0, readPxG = 0;
@@ -546,7 +730,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
       el.textContent = k === 'lineheight' ? Number(state[k]).toFixed(1) : state[k];
     });
     document.querySelectorAll('[data-choice]').forEach((el) =>
-      el.setAttribute('aria-pressed', String(state[el.dataset.choice] === el.dataset.value)));
+      el.setAttribute('aria-pressed', String(String(state[el.dataset.choice]) === el.dataset.value)));
     document.querySelectorAll('[data-toggle]').forEach((el) =>
       el.setAttribute('aria-pressed', String(!!state[el.dataset.toggle])));
   }
@@ -556,9 +740,11 @@ You're ready. Clear the box, drop in your own words, and go.`;
     const t = THEMES[state.theme] || THEMES.dark;
     stage.style.setProperty('--tp-bg', t.bg);
     stage.style.setProperty('--tp-fg', t.fg);
+    if (guideEl) guideEl.toggleAttribute('hidden', !state.guide);
     textEl.style.fontSize = state.fontsize + 'px';
     textEl.style.lineHeight = String(state.lineheight);
     textEl.style.fontFamily = FONTS[state.font] || FONTS.sans;
+    textEl.style.textAlign = state.align || 'center';
     // width 0 collapses the column to the longest word → ~one word per line (no char-breaking)
     textEl.style.maxWidth = state.width <= 0 ? 'min-content' : state.width + '%';
     textEl.style.transform = `scale(${state.mirror ? -1 : 1}, ${state.flip ? -1 : 1})`;
@@ -567,11 +753,14 @@ You're ready. Clear the box, drop in your own words, and go.`;
   // ─────────────────────────── Measure / render ───────────────────────────
   function layout(keepRatio) {
     const vh = window.innerHeight;
-    const readPx = vh * READ_RATIO;
-    readPxG = readPx;
+    const readPx = vh * ((state.readline ?? 42) / 100);        // top of the first line
+    const lineH = state.fontsize * state.lineheight;            // one line box
+    const anchorPx = Math.min(readPx + lineH, vh);             // guide/voice anchor sits just BELOW the first line
+    readPxG = anchorPx;
     const ratio = keepRatio && maxOffset > 0 ? offset / maxOffset : 0;
     textEl.style.paddingTop = readPx + 'px';
-    textEl.style.paddingBottom = (vh - readPx) + 'px';
+    textEl.style.paddingBottom = Math.max(0, vh - anchorPx) + 'px';
+    if (guideEl) guideEl.style.top = anchorPx + 'px';
     maxOffset = Math.max(0, textEl.scrollHeight - vh);
     offset = keepRatio ? ratio * maxOffset : 0;
     wordTopsValid = false; // word y-positions changed; recompute lazily when voice needs them
@@ -724,6 +913,26 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   function closePops() { setLayoutPop(false); setModePop(false); }
 
+  // ─────────────────────────── Runtime settings panel ───────────────────────────
+  const settingsOpen = () => settingsPanel?.classList.contains('open');
+  function openSettings() {
+    if (!settingsPanel) return;
+    closePops();
+    if (settingsScrim) { settingsScrim.hidden = false; requestAnimationFrame(() => settingsScrim.classList.add('show')); }
+    settingsPanel.classList.add('open');
+    settingsPanel.removeAttribute('inert');
+    settingsBtn?.setAttribute('aria-expanded', 'true');
+    showUI();
+  }
+  function closeSettings() {
+    if (!settingsPanel) return;
+    settingsPanel.classList.remove('open');
+    settingsPanel.setAttribute('inert', '');
+    settingsBtn?.setAttribute('aria-expanded', 'false');
+    if (settingsScrim) { settingsScrim.classList.remove('show'); setTimeout(() => { settingsScrim.hidden = true; }, 200); }
+  }
+  function toggleSettings() { settingsOpen() ? closeSettings() : openSettings(); }
+
   // ─────────────────────────── Scroll mode (voice / auto / manual) ───────────────────────────
   const MODE_HINT = {
     voice: 'Scrolls as you speak — we ask for mic access when you start.',
@@ -868,7 +1077,8 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   function scheduleHide(delay = 2600) {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (playing) { stage.classList.add('hide-ui'); closePops(); } }, delay);
+    if (settingsOpen()) return; // keep controls up while the settings panel is open
+    hideTimer = setTimeout(() => { if (playing && !settingsOpen()) { stage.classList.add('hide-ui'); closePops(); } }, delay);
   }
 
   // ─────────────────────────── Settings drawer ───────────────────────────
@@ -889,7 +1099,8 @@ You're ready. Clear the box, drop in your own words, and go.`;
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  // ─────────────────────────── Start / countdown / exit ───────────────────────────
+  // ─────────────────────────── Open / play / countdown / exit ───────────────────────────
+  // Open the teleprompter in a paused, ready-to-read state — nothing scrolls until the user says go.
   function openStage() {
     if (countWords(state.text) === 0) { scriptEl.focus(); return; }
     if (drawerOpen()) closeDrawer();
@@ -899,16 +1110,22 @@ You're ready. Clear the box, drop in your own words, and go.`;
     applyTextStyle();
     layout(false);
     offset = 0; render(); lastT = 0;
+    setPlaying(false);                        // start paused at the top
+    playpauseEl.classList.add('ready');       // pulse the Play button until the first start
     if (!rafId) rafId = requestAnimationFrame(loop);
     try { stage.requestFullscreen?.(); } catch { /* ignore */ }
-    // Voice mode: request the mic now (on the Start click) so the prompt appears immediately.
-    if (state.mode === 'voice') startVoice();
-    runCountdown(() => {
-      if (state.mode === 'voice') voiceIndex = -1; // ignore anything said during the countdown
-      setPlaying(true);
-    });
     showUI();
   }
+  // The single "go" action: from paused, begin scrolling — with an optional 3-2-1 pre-roll from the top.
+  function beginPlay() {
+    playpauseEl.classList.remove('ready');
+    if (state.countdown && offset < 2) {
+      runCountdown(() => { if (state.mode === 'voice') voiceIndex = -1; setPlaying(true); });
+    } else {
+      setPlaying(true);
+    }
+  }
+  function togglePlay() { if (playing) setPlaying(false); else beginPlay(); }
   function runCountdown(done) {
     let n = 3;
     countdownEl.hidden = false;
@@ -923,6 +1140,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   function closeStage() {
     closePops();
+    closeSettings();
     setPlaying(false);
     stopVoice();
     clearTimeout(voiceHideTimer);
@@ -936,10 +1154,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
     offset = 0; render();
     setPlaying(false);
     if (state.mode === 'voice') { voiceIndex = -1; clearSpoken(); }
-    runCountdown(() => {
-      if (state.mode === 'voice') voiceIndex = -1;
-      setPlaying(true);
-    });
+    beginPlay();
   }
   function toggleFullscreen() {
     if (document.fullscreenElement) { try { document.exitFullscreen(); } catch { /* ignore */ } }
@@ -1006,14 +1221,19 @@ You're ready. Clear the box, drop in your own words, and go.`;
       scriptEl.focus();
       scriptEl.setSelectionRange(scriptEl.value.length, scriptEl.value.length);
     });
-    $('playpause').addEventListener('click', () => setPlaying(!playing));
+    $('playpause').addEventListener('click', togglePlay);
     $('restart').addEventListener('click', restart);
     $('fullscreen').addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', syncFsIcon);
 
     // Layout + mode popovers (mutually exclusive)
-    layoutBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = layoutPop.hidden; setModePop(false); setLayoutPop(open); showUI(); });
-    modeBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = modePop.hidden; setLayoutPop(false); setModePop(open); showUI(); });
+    layoutBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = layoutPop.hidden; closeSettings(); setModePop(false); setLayoutPop(open); showUI(); });
+    modeBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = modePop.hidden; closeSettings(); setLayoutPop(false); setModePop(open); showUI(); });
+
+    // Runtime settings panel
+    settingsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSettings(); });
+    $('rt-settings-close').addEventListener('click', closeSettings);
+    settingsScrim.addEventListener('click', closeSettings);
 
     // Voice sync needs the Web Speech API (Chrome / Edge) — disable the option cleanly elsewhere.
     if (!voiceSupported) {
@@ -1023,16 +1243,18 @@ You're ready. Clear the box, drop in your own words, and go.`;
       });
     }
 
-    // Tap text to toggle play (or dismiss an open popover); pointer wakes controls
+    // Tap text to toggle play (or dismiss an open panel/popover); pointer wakes controls
     $('scroller').addEventListener('click', () => {
+      if (settingsOpen()) { closeSettings(); return; }
       if (!layoutPop.hidden || !modePop.hidden) { closePops(); return; }
-      if (state.mode !== 'manual') setPlaying(!playing);
+      if (state.mode !== 'manual') togglePlay();
     });
     ['mousemove', 'touchstart', 'pointerdown'].forEach((ev) =>
       stage.addEventListener(ev, showUI, { passive: true }));
 
     // Wheel scrolling — active in Manual mode, or whenever paused (to preview / reposition)
     stage.addEventListener('wheel', (e) => {
+      if (settingsPanel.contains(e.target)) return; // let the settings panel scroll natively
       if (state.mode === 'manual' || !playing) {
         e.preventDefault();
         offset = clamp(offset + e.deltaY, [0, maxOffset]);
@@ -1059,8 +1281,9 @@ You're ready. Clear the box, drop in your own words, and go.`;
     // Runtime shortcuts
     if (!stage.hidden) {
       switch (e.key) {
-        case ' ': case 'Spacebar': e.preventDefault(); setPlaying(!playing); break;
+        case ' ': case 'Spacebar': e.preventDefault(); togglePlay(); break;
         case 'Escape':
+          if (settingsOpen()) { closeSettings(); break; }
           if (!layoutPop.hidden || !modePop.hidden) { closePops(); break; }
           // First Esc exits native fullscreen (browser-handled); stay on the teleprompter.
           if (!document.fullscreenElement) closeStage();
