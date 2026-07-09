@@ -214,11 +214,6 @@ You're ready. Clear the box, drop in your own words, and go.`;
     class="fixed inset-0 z-50 overflow-hidden overscroll-contain bg-[var(--tp-bg)] text-[var(--tp-fg)]"
     style="--tp-bg:#0a0a0a; --tp-fg:#f5f5f5; --read:42%; color-scheme:dark;">
 
-    <!-- Progress bar -->
-    <div class="absolute inset-x-0 top-0 z-30 h-1 bg-white/10">
-      <div id="progress" class="h-full w-0 bg-[var(--tp-fg)] transition-[width] duration-100 ease-linear"></div>
-    </div>
-
     <!-- Reading guide -->
     <div id="guide" class="pointer-events-none absolute inset-x-0 z-20" style="top:var(--read)">
       <div class="h-px w-full" style="background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tp-fg) 45%,transparent),transparent)"></div>
@@ -239,38 +234,63 @@ You're ready. Clear the box, drop in your own words, and go.`;
       <span id="count-num" class="font-semibold tabular-nums" style="font-size:clamp(80px,22vw,220px)">3</span>
     </div>
 
+    <!-- Edit text (returns to editor, focuses script) -->
+    <button id="edit-text" class="tp-fade absolute left-3 top-3 z-40 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm font-medium text-[var(--tp-fg)] backdrop-blur transition hover:bg-white/20" aria-label="Edit script">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Edit
+    </button>
+
     <!-- Exit -->
     <button id="exit" class="tp-fade absolute right-3 top-3 z-40 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-[var(--tp-fg)] backdrop-blur transition hover:bg-white/20" aria-label="Exit (Esc)">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
 
-    <!-- Control bar -->
-    <div id="controls" class="tp-fade absolute inset-x-0 bottom-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-10"
-      style="background:linear-gradient(to top, rgba(0,0,0,.55), transparent)">
-      <div class="mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur-md sm:flex-row sm:items-center">
-        <div class="flex items-center justify-center gap-2">
-          <button id="restart" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Restart (R)">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.34 5.66M4 12V7m0 5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <button id="playpause" class="grid h-14 w-14 place-items-center rounded-full bg-[var(--tp-fg)] text-[var(--tp-bg)] shadow-lg transition hover:scale-105" aria-label="Play/Pause (Space)">
-            <svg id="icon-play" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            <svg id="icon-pause" aria-hidden="true" hidden width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-          </button>
-          <button data-toggle="mirror" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Mirror (M)" aria-pressed="false">
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
+    <!-- Bottom dock: collapsible controls ABOVE a persistent progress + timer strip -->
+    <div id="dock" class="absolute inset-x-0 bottom-0 z-40 flex flex-col px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-8"
+      style="background:linear-gradient(to top, rgba(0,0,0,.6), transparent)">
+
+      <!-- Controls (collapse downward on play / auto-hide) -->
+      <div id="controls-wrap" class="overflow-hidden">
+        <div id="controls-card" class="mx-auto mb-2.5 flex w-full max-w-5xl flex-col gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur-md sm:flex-row sm:items-center">
+          <div class="flex items-center justify-center gap-2">
+            <button id="restart" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Restart (R)">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.34 5.66M4 12V7m0 5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="playpause" class="grid h-14 w-14 place-items-center rounded-full bg-[var(--tp-fg)] text-[var(--tp-bg)] shadow-lg transition hover:scale-105" aria-label="Play/Pause (Space)">
+              <svg id="icon-play" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" aria-hidden="true" hidden width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            </button>
+            <button data-toggle="mirror" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Mirror (M)" aria-pressed="false">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button id="fullscreen" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Toggle fullscreen (F)" aria-pressed="false">
+              <svg id="icon-fs-enter" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg id="icon-fs-exit" aria-hidden="true" hidden width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m8 0v-3a2 2 0 0 1 2-2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="flex flex-1 items-center gap-4">
+            <div class="flex flex-1 items-center gap-2">
+              <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SPD</span>
+              <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark w-full" aria-label="Speed" />
+              <span data-val="speed" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">140</span>
+            </div>
+            <div class="flex flex-1 items-center gap-2">
+              <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SIZE</span>
+              <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="slider-dark w-full" aria-label="Font size" />
+              <span data-val="fontsize" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">56</span>
+            </div>
+          </div>
         </div>
-        <div class="flex flex-1 items-center gap-4">
-          <div class="flex flex-1 items-center gap-2">
-            <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SPD</span>
-            <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark w-full" aria-label="Speed" />
-            <span data-val="speed" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">140</span>
-          </div>
-          <div class="flex flex-1 items-center gap-2">
-            <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SIZE</span>
-            <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="slider-dark w-full" aria-label="Font size" />
-            <span data-val="fontsize" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">56</span>
-          </div>
+      </div>
+
+      <!-- Persistent progress + timer (always at the very bottom) -->
+      <div class="w-full">
+        <div class="mb-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums">
+          <span id="tp-elapsed" class="text-[var(--tp-fg)]">0:00</span>
+          <span id="tp-total" class="text-[var(--tp-fg)] opacity-55">0:00</span>
+        </div>
+        <div id="progress-track" class="h-1.5 w-full cursor-pointer rounded-full bg-white/15">
+          <div id="progress" class="h-full w-0 rounded-full bg-[var(--tp-fg)] transition-[width] duration-100 ease-linear"></div>
         </div>
       </div>
     </div>
@@ -305,8 +325,13 @@ You're ready. Clear the box, drop in your own words, and go.`;
   .tp-fade { transition: opacity .35s ease; }
   #stage.hide-ui .tp-fade { opacity: 0; pointer-events: none; }
   #stage.hide-ui { cursor: none; }
+  /* collapsible controls — slide down + collapse, leaving the progress/timer strip */
+  #controls-wrap { max-height: 260px; opacity: 1; transition: max-height .32s ease, opacity .25s ease; }
+  #controls-card { transition: transform .32s ease; }
+  #stage.hide-ui #controls-wrap { max-height: 0; opacity: 0; pointer-events: none; }
+  #stage.hide-ui #controls-card { transform: translateY(40px); }
   @media (prefers-reduced-motion: reduce) {
-    #drawer, #drawer-overlay, .tp-fade { transition: none; }
+    #drawer, #drawer-overlay, .tp-fade, #controls-wrap, #controls-card { transition: none; }
   }
 </style>
 
@@ -341,6 +366,8 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const textEl = $('text');
   const trackEl = $('track');
   const progressEl = $('progress');
+  const elapsedEl = $('tp-elapsed');
+  const totalEl = $('tp-total');
   const countdownEl = $('countdown');
   const countNumEl = $('count-num');
   const drawer = $('drawer');
@@ -412,7 +439,12 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   function render() {
     trackEl.style.transform = `translate3d(0, ${-offset}px, 0)`;
-    progressEl.style.width = (maxOffset > 0 ? (offset / maxOffset) * 100 : 0) + '%';
+    const p = maxOffset > 0 ? offset / maxOffset : 0;
+    progressEl.style.width = p * 100 + '%';
+    const words = countWords(state.text);
+    const duration = words > 0 && state.speed > 0 ? (words / state.speed) * 60 : 0;
+    elapsedEl.textContent = fmtTime(p * duration);
+    totalEl.textContent = fmtTime(duration);
   }
 
   // ─────────────────────────── Scroll engine ───────────────────────────
@@ -434,9 +466,12 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   function setPlaying(on) {
     playing = on && maxOffset > 0;
-    $('icon-play').hidden = playing;
-    $('icon-pause').hidden = !playing;
-    if (playing) scheduleHide(); else showUI();
+    // NB: SVG elements have no `hidden` IDL property — must toggle the attribute itself.
+    $('icon-play').toggleAttribute('hidden', playing);
+    $('icon-pause').toggleAttribute('hidden', !playing);
+    // On play: keep the bar visible briefly so the ▶→⏸ flip is seen, then slide it away.
+    if (playing) { stage.classList.remove('hide-ui'); scheduleHide(500); }
+    else showUI();
   }
 
   // ─────────────────────────── Settings change ───────────────────────────
@@ -460,9 +495,9 @@ You're ready. Clear the box, drop in your own words, and go.`;
     clearTimeout(hideTimer);
     if (playing) scheduleHide();
   }
-  function scheduleHide() {
+  function scheduleHide(delay = 2600) {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (playing) stage.classList.add('hide-ui'); }, 2600);
+    hideTimer = setTimeout(() => { if (playing) stage.classList.add('hide-ui'); }, delay);
   }
 
   // ─────────────────────────── Settings drawer ───────────────────────────
@@ -523,6 +558,16 @@ You're ready. Clear the box, drop in your own words, and go.`;
     setPlaying(false);
     runCountdown(() => setPlaying(true));
   }
+  function toggleFullscreen() {
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch { /* ignore */ } }
+    else { try { stage.requestFullscreen?.(); } catch { /* ignore */ } }
+  }
+  function syncFsIcon() {
+    const fs = !!document.fullscreenElement;
+    $('icon-fs-enter').toggleAttribute('hidden', fs);
+    $('icon-fs-exit').toggleAttribute('hidden', !fs);
+    $('fullscreen').setAttribute('aria-pressed', String(fs));
+  }
 
   // ─────────────────────────── Wiring ───────────────────────────
   function init() {
@@ -566,8 +611,15 @@ You're ready. Clear the box, drop in your own words, and go.`;
     // Start + runtime actions
     $('start').addEventListener('click', openStage);
     $('exit').addEventListener('click', closeStage);
+    $('edit-text').addEventListener('click', () => {
+      closeStage();
+      scriptEl.focus();
+      scriptEl.setSelectionRange(scriptEl.value.length, scriptEl.value.length);
+    });
     $('playpause').addEventListener('click', () => setPlaying(!playing));
     $('restart').addEventListener('click', restart);
+    $('fullscreen').addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', syncFsIcon);
 
     // Tap text to toggle play; pointer wakes controls
     $('scroller').addEventListener('click', () => setPlaying(!playing));
@@ -591,7 +643,10 @@ You're ready. Clear the box, drop in your own words, and go.`;
     if (!stage.hidden) {
       switch (e.key) {
         case ' ': case 'Spacebar': e.preventDefault(); setPlaying(!playing); break;
-        case 'Escape': closeStage(); break;
+        case 'Escape':
+          // First Esc exits native fullscreen (browser-handled); stay on the teleprompter.
+          if (!document.fullscreenElement) closeStage();
+          break;
         case 'ArrowUp': e.preventDefault(); setSpeed(state.speed + 5); break;
         case 'ArrowDown': e.preventDefault(); setSpeed(state.speed - 5); break;
         case 'ArrowRight': e.preventDefault(); offset = clamp(offset + innerHeight * 0.3, [0, maxOffset]); render(); break;
@@ -601,9 +656,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
         case 'm': case 'M': toggleMirror(); break;
         case 'v': case 'V': toggleFlip(); break;
         case 'r': case 'R': restart(); break;
-        case 'f': case 'F':
-          if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen?.();
-          break;
+        case 'f': case 'F': toggleFullscreen(); break;
       }
       showUI();
       return;
