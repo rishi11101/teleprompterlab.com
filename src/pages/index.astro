@@ -134,6 +134,17 @@ You're ready. Clear the box, drop in your own words, and go.`;
     </div>
 
     <div class="flex-1 space-y-6 overflow-y-auto overscroll-contain p-5">
+      <!-- Scroll mode -->
+      <div>
+        <span class="block text-sm font-medium text-ink">Scrolling</span>
+        <div class="mt-2 inline-flex rounded-md border border-hairline p-0.5" role="group" aria-label="Scroll mode">
+          <button data-choice="mode" data-value="voice" class="seg rounded-[5px] px-3 py-1 text-sm font-medium" aria-pressed="false">Voice</button>
+          <button data-choice="mode" data-value="auto" class="seg rounded-[5px] px-3 py-1 text-sm font-medium" aria-pressed="true">Auto</button>
+          <button data-choice="mode" data-value="manual" class="seg rounded-[5px] px-3 py-1 text-sm font-medium" aria-pressed="false">Manual</button>
+        </div>
+        <p id="mode-hint" class="mt-2 text-xs text-mute">Scrolls at a steady speed you set.</p>
+      </div>
+
       <!-- Speed (also primary control on mobile) -->
       <div>
         <div class="flex items-center justify-between">
@@ -260,8 +271,32 @@ You're ready. Clear the box, drop in your own words, and go.`;
         <p class="mt-2 text-[11px] leading-snug text-[var(--tp-fg)] opacity-60">0% puts one word per line.</p>
       </div>
 
+      <!-- Mode popover: scroll mode -->
+      <div id="mode-pop" hidden class="absolute bottom-full right-3 z-50 mb-2 w-64 rounded-xl border p-3.5 sm:right-4"
+        style="background:color-mix(in srgb, var(--tp-bg) 95%, transparent); border-color:color-mix(in srgb, var(--tp-fg) 16%, transparent); box-shadow:0 12px 32px -10px rgba(0,0,0,.6);">
+        <span class="text-sm font-medium text-[var(--tp-fg)]">Scrolling</span>
+        <div class="mt-2.5 flex gap-0.5 rounded-lg p-0.5" role="group" aria-label="Scroll mode"
+          style="background:color-mix(in srgb, var(--tp-fg) 8%, transparent);">
+          <button data-choice="mode" data-value="voice" class="mode-seg flex-1" aria-pressed="false">Voice</button>
+          <button data-choice="mode" data-value="auto" class="mode-seg flex-1" aria-pressed="true">Auto</button>
+          <button data-choice="mode" data-value="manual" class="mode-seg flex-1" aria-pressed="false">Manual</button>
+        </div>
+        <p id="mode-hint-rt" class="mt-2.5 text-[11px] leading-snug text-[var(--tp-fg)] opacity-60">Steady set speed.</p>
+      </div>
+
       <!-- Controls (floating glass chip; collapse downward on play / auto-hide) -->
       <div id="controls-wrap" class="overflow-hidden">
+        <!-- Voice status pill — sits just above the bar and collapses away with it -->
+        <div id="voice-status" hidden
+          class="mx-auto mt-3 flex w-max max-w-[92vw] items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium backdrop-blur"
+          style="background:color-mix(in srgb, var(--tp-bg) 55%, transparent); color:var(--tp-fg); border:1px solid color-mix(in srgb, var(--tp-fg) 18%, transparent);">
+          <span id="voice-dot" class="relative flex h-2 w-2 shrink-0">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" style="background:#f9cb28"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full" style="background:#f9cb28"></span>
+          </span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" class="shrink-0"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="voice-status-text">Listening…</span>
+        </div>
         <div id="controls-card" class="mx-3 mt-3 flex items-center gap-2 rounded-xl px-2.5 py-2 sm:mx-4 sm:gap-3 sm:px-3"
           style="background:#232323db; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);">
           <!-- Left: primary play + restart -->
@@ -278,7 +313,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
 
           <!-- Middle: sliders (desktop) -->
           <div class="ml-1 hidden flex-1 items-center gap-5 md:flex">
-            <div class="flex flex-1 items-center gap-2">
+            <div id="dock-spd" class="flex flex-1 items-center gap-2 transition-opacity">
               <span class="w-8 shrink-0 font-mono text-[11px] opacity-60">SPD</span>
               <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark w-full" aria-label="Speed" />
               <span data-val="speed" class="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-75">140</span>
@@ -293,6 +328,12 @@ You're ready. Clear the box, drop in your own words, and go.`;
 
           <!-- Right: ghost icon + label controls -->
           <div class="flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <button id="mode-btn" class="dock-btn" aria-label="Scroll mode" aria-haspopup="true" aria-expanded="false">
+              <svg id="mode-ic-voice" hidden aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <svg id="mode-ic-auto" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M6 14l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg id="mode-ic-manual" hidden aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 3l14 7-6 2-2 6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <span id="mode-btn-label" class="hidden sm:inline">Auto</span>
+            </button>
             <button id="layout-btn" class="dock-btn" aria-label="Layout — script width" aria-haspopup="true" aria-expanded="false">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
               <span class="hidden sm:inline">Layout</span>
@@ -369,6 +410,23 @@ You're ready. Clear the box, drop in your own words, and go.`;
     transition: background-color .15s ease;
   }
   .dock-icon-btn:hover { background: color-mix(in srgb, var(--tp-fg) 16%, transparent); }
+  /* runtime dock: segmented scroll-mode control (theme-adaptive) */
+  .mode-seg {
+    padding: 6px 0; border-radius: 7px;
+    font-size: 13px; font-weight: 600; line-height: 1;
+    color: var(--tp-fg); opacity: .6;
+    transition: background-color .15s ease, opacity .15s ease;
+  }
+  .mode-seg:hover { opacity: .9; }
+  .mode-seg[aria-pressed="true"] { opacity: 1; background: color-mix(in srgb, var(--tp-fg) 16%, transparent); }
+  .mode-seg:disabled { opacity: .3; cursor: not-allowed; }
+  /* voice status: permission-denied / unsupported state */
+  #voice-status[data-state="error"] { color: #fda4a4; border-color: color-mix(in srgb, #fda4a4 40%, transparent); }
+  /* voice-sync: dim words already spoken → real-time reading flow (spans are JS-created → :global) */
+  :global(#text > span) { transition: color .18s ease; }
+  :global(#text > span.spoken) { color: color-mix(in srgb, var(--tp-fg) 38%, var(--tp-bg)); }
+  /* disabled Voice segment in the settings drawer */
+  .seg:disabled { opacity: .35; cursor: not-allowed; }
   /* drawer + overlay open states */
   #drawer { transform: translateX(100%); transition: transform .22s ease-out; }
   #drawer.open { transform: translateX(0); }
@@ -404,9 +462,16 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const KEY = 'teleprompterlab:v1';
   const READ_RATIO = 0.42;
 
+  // Voice-sync tuning
+  const VOICE_TAU = 0.26;   // scroll smoothing time-constant (s) — higher = softer follow
+  const VOICE_LEAD = 2;     // keep the guide this many words ahead of the last matched word
+  const VOICE_LOOK = 24;    // forward search window (words) from the current position
+  const VOICE_BACK = 2;     // small backward tolerance to recover from an over-eager jump
+  const VOICE_RECENT = 4;   // align this many trailing spoken words against the script
+
   const defaults = {
     text: '', speed: 140, fontsize: 56, width: 72, lineheight: 1.5,
-    font: 'sans', theme: 'dark', mirror: false, flip: false,
+    font: 'sans', theme: 'dark', mirror: false, flip: false, mode: 'auto',
   };
   const state = { ...defaults };
   const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
@@ -426,9 +491,27 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const overlay = $('drawer-overlay');
   const layoutBtn = $('layout-btn');
   const layoutPop = $('layout-pop');
+  const modeBtn = $('mode-btn');
+  const modePop = $('mode-pop');
+  const modeBtnLabel = $('mode-btn-label');
+  const modeHintEl = $('mode-hint');
+  const modeHintRtEl = $('mode-hint-rt');
+  const voiceStatusEl = $('voice-status');
+  const voiceDotEl = $('voice-dot');
+  const voiceTextEl = $('voice-status-text');
+  const dockSpd = $('dock-spd');
 
   // Runtime scroll state
-  let offset = 0, maxOffset = 0, playing = false, rafId = null, lastT = 0;
+  let offset = 0, maxOffset = 0, playing = false, rafId = null, lastT = 0, readPxG = 0;
+
+  // Voice-sync state
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const voiceSupported = !!SR;
+  let wordSpans = [], wordsNorm = [], wordTops = [], wordTopsValid = false;
+  let voiceIndex = -1;               // last matched script-word index (-1 = nothing spoken yet)
+  let spokenPainted = -1;            // highest word index currently dimmed as "already spoken"
+  let recog = null, wantVoice = false, voiceActive = false, restartTimer = null, voiceHideTimer = null, voiceNetFails = 0;
+  const clampInt = (v, a, b) => Math.max(a, Math.min(b, v | 0));
 
   // ─────────────────────────── Persistence ───────────────────────────
   function loadState() {
@@ -485,12 +568,77 @@ You're ready. Clear the box, drop in your own words, and go.`;
   function layout(keepRatio) {
     const vh = window.innerHeight;
     const readPx = vh * READ_RATIO;
+    readPxG = readPx;
     const ratio = keepRatio && maxOffset > 0 ? offset / maxOffset : 0;
     textEl.style.paddingTop = readPx + 'px';
     textEl.style.paddingBottom = (vh - readPx) + 'px';
     maxOffset = Math.max(0, textEl.scrollHeight - vh);
     offset = keepRatio ? ratio * maxOffset : 0;
+    wordTopsValid = false; // word y-positions changed; recompute lazily when voice needs them
     render();
+  }
+
+  // ─────────────────────────── Voice-sync: text → measurable words ───────────────────────────
+  // Render the script as per-word <span>s (whitespace preserved as text nodes) so voice mode can
+  // map "the word you're speaking" to an exact vertical scroll position. Layout is identical to
+  // plain text because the spans are inline and wrapping is unchanged.
+  const normWord = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}']+/gu, '').replace(/^'+|'+$/g, '');
+  function buildText(text) {
+    wordSpans = []; wordsNorm = []; wordTops = []; wordTopsValid = false; voiceIndex = -1; spokenPainted = -1;
+    textEl.textContent = '';
+    const frag = document.createDocumentFragment();
+    const re = /[\p{L}\p{N}']+|[^\p{L}\p{N}']+/gu;
+    let m;
+    while ((m = re.exec(text))) {
+      const tok = m[0];
+      const nw = /[\p{L}\p{N}]/u.test(tok) ? normWord(tok) : '';
+      if (nw) {
+        const span = document.createElement('span');
+        span.textContent = tok;
+        frag.appendChild(span);
+        wordSpans.push(span);
+        wordsNorm.push(nw);
+      } else {
+        frag.appendChild(document.createTextNode(tok));
+      }
+    }
+    textEl.appendChild(frag);
+  }
+  function ensureWordTops() {
+    if (wordTopsValid) return;
+    wordTops = wordSpans.map((s) => s.offsetTop); // offsetTop is relative to #track (positioned)
+    wordTopsValid = true;
+  }
+  function voiceTargetOffset() {
+    ensureWordTops();
+    if (!wordTops.length) return offset;
+    const i = clampInt((voiceIndex < 0 ? 0 : voiceIndex) + VOICE_LEAD, 0, wordTops.length - 1);
+    return clamp(wordTops[i] - readPxG, [0, maxOffset]);
+  }
+  function syncVoiceIndexToOffset() {
+    ensureWordTops();
+    if (!wordTops.length) { voiceIndex = -1; return; }
+    const target = offset + readPxG;
+    let i = 0;
+    while (i < wordTops.length && wordTops[i] <= target) i++;
+    voiceIndex = clampInt(i - 1, -1, wordTops.length - 1);
+    paintSpoken();
+  }
+  // Dim every word up to voiceIndex (and un-dim on rewind/seek-back). Incremental → only ever
+  // touches the words that changed, so it's free to call every frame.
+  function paintSpoken() {
+    const t = voiceIndex;
+    if (t === spokenPainted) return;
+    if (t > spokenPainted) {
+      for (let i = spokenPainted + 1; i <= t; i++) wordSpans[i]?.classList.add('spoken');
+    } else {
+      for (let i = spokenPainted; i > t; i--) wordSpans[i]?.classList.remove('spoken');
+    }
+    spokenPainted = t;
+  }
+  function clearSpoken() {
+    for (let i = 0; i <= spokenPainted; i++) wordSpans[i]?.classList.remove('spoken');
+    spokenPainted = -1;
   }
   function render() {
     trackEl.style.transform = `translate3d(0, ${-offset}px, 0)`;
@@ -513,9 +661,21 @@ You're ready. Clear the box, drop in your own words, and go.`;
     const dt = Math.min(0.05, (t - lastT) / 1000);
     lastT = t;
     if (playing) {
-      offset += pxPerSec() * dt;
-      if (offset >= maxOffset) { offset = maxOffset; render(); setPlaying(false); }
-      else render();
+      if (state.mode === 'voice') {
+        paintSpoken(); // dim words as they're recognized (cheap: no-op unless voiceIndex moved)
+        // Ease toward the spoken position — frame-rate-independent exponential smoothing (no jumps).
+        const target = voiceTargetOffset();
+        const a = 1 - Math.exp(-dt / VOICE_TAU);
+        offset += (target - offset) * a;
+        if (Math.abs(target - offset) < 0.5) offset = target;
+        render();
+      } else if (state.mode === 'manual') {
+        // No automatic motion — user drives via wheel / arrow keys / progress bar.
+      } else {
+        offset += pxPerSec() * dt;
+        if (offset >= maxOffset) { offset = maxOffset; render(); setPlaying(false); }
+        else render();
+      }
     }
     rafId = requestAnimationFrame(loop);
   }
@@ -526,6 +686,11 @@ You're ready. Clear the box, drop in your own words, and go.`;
     $('icon-pause').toggleAttribute('hidden', !playing);
     const ppLabel = $('pp-label');
     if (ppLabel) ppLabel.textContent = playing ? 'Pause' : 'Play';
+    // Voice mode: the mic follows only while playing — release it on pause.
+    if (state.mode === 'voice') {
+      if (playing) startVoice();
+      else stopVoice();
+    }
     // On play: keep the bar visible briefly so the ▶→⏸ flip is seen, then slide it away.
     if (playing) { stage.classList.remove('hide-ui'); scheduleHide(500); }
     else showUI();
@@ -536,6 +701,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
     if (LIMITS[key]) state[key] = clamp(Number(state[key]), LIMITS[key]);
     applyTextStyle();
     if (!stage.hidden && REFLOW.has(key)) layout(true);
+    if (key === 'mode') applyMode();
     syncControls();
     updateStats();
     save();
@@ -551,6 +717,147 @@ You're ready. Clear the box, drop in your own words, and go.`;
     layoutPop.hidden = !open;
     layoutBtn?.setAttribute('aria-expanded', String(open));
   }
+  function setModePop(open) {
+    if (!modePop) return;
+    modePop.hidden = !open;
+    modeBtn?.setAttribute('aria-expanded', String(open));
+  }
+  function closePops() { setLayoutPop(false); setModePop(false); }
+
+  // ─────────────────────────── Scroll mode (voice / auto / manual) ───────────────────────────
+  const MODE_HINT = {
+    voice: 'Scrolls as you speak — we ask for mic access when you start.',
+    auto: 'Scrolls at a steady speed you set.',
+    manual: 'You scroll — wheel, arrow keys, or drag the bar.',
+  };
+  const MODE_HINT_RT = { voice: 'Scrolls as you speak.', auto: 'Steady set speed.', manual: 'Scroll with wheel or arrow keys.' };
+  function applyMode() {
+    const m = state.mode;
+    if (modeHintEl) modeHintEl.textContent = MODE_HINT[m];
+    if (modeHintRtEl) modeHintRtEl.textContent = MODE_HINT_RT[m];
+    if (modeBtnLabel) modeBtnLabel.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+    $('mode-ic-voice')?.toggleAttribute('hidden', m !== 'voice');
+    $('mode-ic-auto')?.toggleAttribute('hidden', m !== 'auto');
+    $('mode-ic-manual')?.toggleAttribute('hidden', m !== 'manual');
+    if (dockSpd) dockSpd.style.opacity = m === 'auto' ? '' : '0.4';
+    // React to a live mode switch while the teleprompter is open.
+    if (!stage.hidden) {
+      if (m !== 'voice') { stopVoice(); clearSpoken(); }
+      else { syncVoiceIndexToOffset(); if (playing) startVoice(); else setVoiceStatus('off'); }
+    }
+  }
+
+  // ─────────────────────────── Voice recognition engine ───────────────────────────
+  function setVoiceStatus(kind, msg) {
+    if (!voiceStatusEl) return;
+    if (kind === 'off') { voiceStatusEl.hidden = true; voiceStatusEl.removeAttribute('data-state'); return; }
+    voiceStatusEl.hidden = false;
+    const err = kind === 'error';
+    voiceStatusEl.dataset.state = err ? 'error' : 'live';
+    if (voiceDotEl) voiceDotEl.hidden = err;
+    if (voiceTextEl) voiceTextEl.textContent = msg || (err ? 'Mic blocked' : 'Listening…');
+  }
+  function hardStopVoice() {
+    wantVoice = false;
+    clearTimeout(restartTimer);
+    if (recog) {
+      recog.onend = recog.onerror = recog.onresult = recog.onstart = null;
+      try { recog.stop(); } catch { /* ignore */ }
+      try { recog.abort?.(); } catch { /* ignore */ }
+      recog = null;
+    }
+    voiceActive = false;
+  }
+  function stopVoice() { hardStopVoice(); setVoiceStatus('off'); }
+  function buildRecognizer() {
+    const r = new SR();
+    r.continuous = true;
+    r.interimResults = true;
+    r.lang = navigator.language || 'en-US';
+    r.onstart = () => { voiceActive = true; if (wantVoice) setVoiceStatus('live', 'Listening…'); };
+    r.onresult = onVoiceResult;
+    r.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { hardStopVoice(); voiceFallback('denied'); }
+      else if (e.error === 'audio-capture') { hardStopVoice(); voiceFallback('nomic'); }
+      // The speech backend is unreachable (offline, or a browser like Brave that blocks it).
+      // A couple of strikes → fall back cleanly instead of retrying forever in silence.
+      else if (e.error === 'network') { if (++voiceNetFails >= 2) { hardStopVoice(); voiceFallback('network'); } }
+      // 'no-speech' / 'aborted' just fall through to onend, which respins.
+    };
+    r.onend = () => {
+      voiceActive = false;
+      // Chrome ends a session after each pause — respin so listening is continuous.
+      if (wantVoice) { clearTimeout(restartTimer); restartTimer = setTimeout(spinUpRecognizer, 300); }
+    };
+    return r;
+  }
+  function spinUpRecognizer() {
+    if (!wantVoice) return;
+    if (recog) { try { recog.onstart = recog.onresult = recog.onerror = recog.onend = null; recog.abort?.(); } catch { /* ignore */ } }
+    // A fresh instance each session is the most reliable across Chromium builds.
+    try { recog = buildRecognizer(); recog.start(); }
+    catch { clearTimeout(restartTimer); restartTimer = setTimeout(spinUpRecognizer, 300); }
+  }
+  function startVoice() {
+    if (!voiceSupported) { voiceFallback('unsupported'); return; }
+    setVoiceStatus('live', 'Listening…');
+    if (wantVoice) return; // already listening (idempotent)
+    wantVoice = true;
+    spinUpRecognizer();
+  }
+  function onVoiceResult(e) {
+    voiceNetFails = 0; // we're clearly hearing audio — reset the unreachable-backend counter
+    if (!wordsNorm.length) return;
+    let s = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) s += e.results[i][0].transcript + ' ';
+    const spoken = s.toLowerCase().match(/[\p{L}\p{N}']+/gu);
+    if (spoken) matchPosition(spoken);
+  }
+  // Align the tail of what was heard against the script near the current position. Anchors where the
+  // most-recent words match *contiguously* → disambiguates repeated words, locks onto the reading
+  // spot, and only moves forward (with a tiny backward tolerance to fix an over-eager jump).
+  function matchPosition(spoken) {
+    const recent = []; let prev = null;
+    for (let i = spoken.length - 1; i >= 0 && recent.length < VOICE_RECENT; i--) {
+      const w = spoken[i].replace(/^'+|'+$/g, '');
+      if (!w || w === prev) continue; // skip blanks and stutter repeats ("brown brown")
+      recent.unshift(w);
+      prev = w;
+    }
+    if (!recent.length) return;
+    const lo = Math.max(0, voiceIndex - VOICE_BACK);
+    const hi = Math.min(wordsNorm.length - 1, voiceIndex + VOICE_LOOK);
+    // Longest contiguous run of recent words aligned anywhere in the window; anchor to where it ENDS.
+    // Robust to a garbled first/last word (interim ASR). Ties: prefer the nearest-forward run.
+    let bestEnd = -1, bestScore = 0;
+    for (let s = lo; s <= hi; s++) {
+      for (let r = 0; r < recent.length; r++) {
+        let len = 0;
+        while (r + len < recent.length && s + len <= hi && wordsNorm[s + len] === recent[r + len]) len++;
+        if (len === 0) continue;
+        const end = s + len - 1;
+        if (len > bestScore || (len === bestScore && (bestEnd < 0 || end < bestEnd))) { bestScore = len; bestEnd = end; }
+      }
+    }
+    if (bestScore > 0 && bestEnd > voiceIndex) voiceIndex = bestEnd;
+  }
+  function voiceFallback(reason) {
+    const msg = {
+      denied: 'Mic access denied. Allow it in your browser and reload to use Voice sync — switched to Auto scroll.',
+      unsupported: 'Voice sync needs Chrome or Edge — switched to Auto scroll.',
+      network: 'Speech service is unreachable (you may be offline, or on a browser like Brave that blocks it) — switched to Auto scroll.',
+      nomic: 'No microphone found — switched to Auto scroll.',
+    }[reason] || 'Voice sync unavailable — switched to Auto scroll.';
+    voiceNetFails = 0;
+    state.mode = 'auto'; // Auto is the closest hands-free replacement for Voice when the mic fails
+    syncControls();
+    applyMode();
+    save();
+    setVoiceStatus('error', msg);
+    if (!stage.hidden) showUI(); // surface the message even if the bar had auto-hidden
+    clearTimeout(voiceHideTimer);
+    voiceHideTimer = setTimeout(() => setVoiceStatus('off'), 8000);
+  }
 
   // ─────────────────────────── Auto-hide controls ───────────────────────────
   let hideTimer = null;
@@ -561,7 +868,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   function scheduleHide(delay = 2600) {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (playing) { stage.classList.add('hide-ui'); setLayoutPop(false); } }, delay);
+    hideTimer = setTimeout(() => { if (playing) { stage.classList.add('hide-ui'); closePops(); } }, delay);
   }
 
   // ─────────────────────────── Settings drawer ───────────────────────────
@@ -588,13 +895,18 @@ You're ready. Clear the box, drop in your own words, and go.`;
     if (drawerOpen()) closeDrawer();
     stage.hidden = false;
     document.body.style.overflow = 'hidden';
-    textEl.textContent = state.text;
+    buildText(state.text);
     applyTextStyle();
     layout(false);
     offset = 0; render(); lastT = 0;
     if (!rafId) rafId = requestAnimationFrame(loop);
     try { stage.requestFullscreen?.(); } catch { /* ignore */ }
-    runCountdown(() => setPlaying(true));
+    // Voice mode: request the mic now (on the Start click) so the prompt appears immediately.
+    if (state.mode === 'voice') startVoice();
+    runCountdown(() => {
+      if (state.mode === 'voice') voiceIndex = -1; // ignore anything said during the countdown
+      setPlaying(true);
+    });
     showUI();
   }
   function runCountdown(done) {
@@ -610,8 +922,10 @@ You're ready. Clear the box, drop in your own words, and go.`;
     setTimeout(tick, 800);
   }
   function closeStage() {
-    setLayoutPop(false);
+    closePops();
     setPlaying(false);
+    stopVoice();
+    clearTimeout(voiceHideTimer);
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     stage.hidden = true;
     countdownEl.hidden = true;
@@ -621,7 +935,11 @@ You're ready. Clear the box, drop in your own words, and go.`;
   function restart() {
     offset = 0; render();
     setPlaying(false);
-    runCountdown(() => setPlaying(true));
+    if (state.mode === 'voice') { voiceIndex = -1; clearSpoken(); }
+    runCountdown(() => {
+      if (state.mode === 'voice') voiceIndex = -1;
+      setPlaying(true);
+    });
   }
   function toggleFullscreen() {
     if (document.fullscreenElement) { try { document.exitFullscreen(); } catch { /* ignore */ } }
@@ -638,9 +956,11 @@ You're ready. Clear the box, drop in your own words, and go.`;
   function init() {
     loadState();
     if (!state.text) state.text = scriptEl.dataset.sample || '';
+    if (!voiceSupported && state.mode === 'voice') state.mode = 'auto';
     scriptEl.value = state.text;
     applyTextStyle();
     syncControls();
+    applyMode();
     updateStats();
 
     // Delegated control input (sliders)
@@ -654,7 +974,12 @@ You're ready. Clear the box, drop in your own words, and go.`;
     // Delegated clicks (choices + toggles)
     document.addEventListener('click', (e) => {
       const choice = e.target.closest?.('[data-choice]');
-      if (choice) { state[choice.dataset.choice] = choice.dataset.value; onSettingChange(choice.dataset.choice); return; }
+      if (choice) {
+        state[choice.dataset.choice] = choice.dataset.value;
+        onSettingChange(choice.dataset.choice);
+        if (choice.dataset.choice === 'mode') setModePop(false); // close the runtime mode popover after picking
+        return;
+      }
       const toggle = e.target.closest?.('[data-toggle]');
       if (toggle) { state[toggle.dataset.toggle] = !state[toggle.dataset.toggle]; onSettingChange(toggle.dataset.toggle); }
     });
@@ -686,21 +1011,42 @@ You're ready. Clear the box, drop in your own words, and go.`;
     $('fullscreen').addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', syncFsIcon);
 
-    // Layout popover (script width)
-    layoutBtn.addEventListener('click', (e) => { e.stopPropagation(); setLayoutPop(layoutPop.hidden); showUI(); });
+    // Layout + mode popovers (mutually exclusive)
+    layoutBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = layoutPop.hidden; setModePop(false); setLayoutPop(open); showUI(); });
+    modeBtn.addEventListener('click', (e) => { e.stopPropagation(); const open = modePop.hidden; setLayoutPop(false); setModePop(open); showUI(); });
+
+    // Voice sync needs the Web Speech API (Chrome / Edge) — disable the option cleanly elsewhere.
+    if (!voiceSupported) {
+      document.querySelectorAll('[data-choice="mode"][data-value="voice"]').forEach((b) => {
+        b.disabled = true;
+        b.title = 'Voice sync needs Chrome or Edge';
+      });
+    }
 
     // Tap text to toggle play (or dismiss an open popover); pointer wakes controls
     $('scroller').addEventListener('click', () => {
-      if (!layoutPop.hidden) { setLayoutPop(false); return; }
-      setPlaying(!playing);
+      if (!layoutPop.hidden || !modePop.hidden) { closePops(); return; }
+      if (state.mode !== 'manual') setPlaying(!playing);
     });
     ['mousemove', 'touchstart', 'pointerdown'].forEach((ev) =>
       stage.addEventListener(ev, showUI, { passive: true }));
+
+    // Wheel scrolling — active in Manual mode, or whenever paused (to preview / reposition)
+    stage.addEventListener('wheel', (e) => {
+      if (state.mode === 'manual' || !playing) {
+        e.preventDefault();
+        offset = clamp(offset + e.deltaY, [0, maxOffset]);
+        if (state.mode === 'voice') syncVoiceIndexToOffset();
+        render();
+        showUI();
+      }
+    }, { passive: false });
 
     // Click progress bar to seek
     progressEl.parentElement.addEventListener('click', (e) => {
       const rect = progressEl.parentElement.getBoundingClientRect();
       offset = clamp(((e.clientX - rect.left) / rect.width) * maxOffset, [0, maxOffset]);
+      if (state.mode === 'voice') syncVoiceIndexToOffset();
       render();
       e.stopPropagation();
     });
@@ -715,14 +1061,14 @@ You're ready. Clear the box, drop in your own words, and go.`;
       switch (e.key) {
         case ' ': case 'Spacebar': e.preventDefault(); setPlaying(!playing); break;
         case 'Escape':
-          if (!layoutPop.hidden) { setLayoutPop(false); break; }
+          if (!layoutPop.hidden || !modePop.hidden) { closePops(); break; }
           // First Esc exits native fullscreen (browser-handled); stay on the teleprompter.
           if (!document.fullscreenElement) closeStage();
           break;
         case 'ArrowUp': e.preventDefault(); setSpeed(state.speed + 5); break;
         case 'ArrowDown': e.preventDefault(); setSpeed(state.speed - 5); break;
-        case 'ArrowRight': e.preventDefault(); offset = clamp(offset + innerHeight * 0.3, [0, maxOffset]); render(); break;
-        case 'ArrowLeft': e.preventDefault(); offset = clamp(offset - innerHeight * 0.3, [0, maxOffset]); render(); break;
+        case 'ArrowRight': e.preventDefault(); offset = clamp(offset + innerHeight * 0.3, [0, maxOffset]); if (state.mode === 'voice') syncVoiceIndexToOffset(); render(); break;
+        case 'ArrowLeft': e.preventDefault(); offset = clamp(offset - innerHeight * 0.3, [0, maxOffset]); if (state.mode === 'voice') syncVoiceIndexToOffset(); render(); break;
         case '+': case '=': setFont(state.fontsize + 4); break;
         case '-': case '_': setFont(state.fontsize - 4); break;
         case 'm': case 'M': toggleMirror(); break;
