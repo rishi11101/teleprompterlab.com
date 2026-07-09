@@ -48,7 +48,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
       </div>
 
       <!-- Editor card fills remaining height -->
-      <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-hairline bg-canvas shadow-[0_1px_1px_rgba(0,0,0,.03),0_8px_24px_-12px_rgba(0,0,0,.08)]">
+      <div id="editor-card" class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-hairline bg-canvas shadow-[0_1px_1px_rgba(0,0,0,.03),0_8px_24px_-12px_rgba(0,0,0,.08)]">
         <textarea
           id="script"
           class="block min-h-0 w-full flex-1 resize-none overscroll-contain border-0 bg-transparent p-5 text-base leading-relaxed text-ink outline-none placeholder:text-mute sm:p-6 sm:text-[17px]"
@@ -57,6 +57,13 @@ You're ready. Clear the box, drop in your own words, and go.`;
           autocomplete="off"
           data-sample={sampleScript}
           aria-label="Teleprompter script"></textarea>
+        <!-- Drag-and-drop hint (shown only while a file is dragged over the card) -->
+        <div id="drop-hint" hidden class="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-xl bg-canvas/85 backdrop-blur-sm">
+          <div class="flex items-center gap-2 rounded-full border border-dashed border-link px-4 py-2 text-sm font-medium text-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 15V3m0 0L8 7m4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Drop to import
+          </div>
+        </div>
       </div>
     </main>
 
@@ -74,12 +81,20 @@ You're ready. Clear the box, drop in your own words, and go.`;
         <div class="ml-2 hidden flex-1 items-center gap-5 md:flex">
           <label class="flex items-center gap-2">
             <span class="font-mono text-[11px] text-mute">Speed</span>
-            <input data-bind="speed" type="range" min="60" max="320" step="5" class="w-40" aria-label="Scroll speed (words per minute)" />
+            <input data-bind="speed" type="range" min="60" max="400" step="5" class="w-40" aria-label="Scroll speed (words per minute)" />
             <span class="w-12 font-mono text-[11px] text-body" style="font-variant-numeric:tabular-nums"><span data-val="speed">140</span> wpm</span>
           </label>
         </div>
 
         <div class="ml-auto flex shrink-0 items-center gap-2">
+          <button id="import-btn" type="button"
+            class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-body transition-colors hover:bg-canvas-soft-2 hover:text-ink aria-[busy=true]:pointer-events-none aria-[busy=true]:opacity-60"
+            aria-label="Import a .txt or .docx script">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 15V3m0 0L8 7m4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="import-label" class="hidden sm:inline">Import</span>
+          </button>
+          <input id="import-file" type="file" class="hidden"
+            accept=".txt,.md,.text,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
           <button id="open-settings" type="button"
             class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-canvas px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas-soft-2"
             aria-label="Open settings" aria-haspopup="dialog">
@@ -148,7 +163,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
           <label for="d-speed" class="text-sm font-medium text-ink">Speed</label>
           <span class="font-mono text-xs text-body" style="font-variant-numeric:tabular-nums"><span data-val="speed">140</span> wpm</span>
         </div>
-        <input id="d-speed" data-bind="speed" type="range" min="60" max="320" step="5" class="mt-3 w-full" />
+        <input id="d-speed" data-bind="speed" type="range" min="60" max="400" step="5" class="mt-3 w-full" />
       </div>
       <!-- Font size -->
       <div>
@@ -316,15 +331,17 @@ You're ready. Clear the box, drop in your own words, and go.`;
             </button>
           </div>
 
-          <!-- Middle: speed slider (desktop) -->
-          <div class="ml-1 hidden flex-1 items-center gap-5 md:flex">
-            <div id="dock-spd" class="flex flex-1 items-center gap-2 transition-opacity">
+          <!-- Flexible spacer pushes the slider + options to the right -->
+          <div class="flex-1"></div>
+
+          <!-- Speed slider (desktop) — grouped with the right-side options, gapped off the Scrolling toggle -->
+          <div class="hidden shrink-0 items-center md:flex md:me-3 lg:me-4">
+            <div id="dock-spd" class="flex items-center gap-2 transition-opacity">
               <span class="shrink-0 font-mono text-[11px] opacity-60">Speed</span>
-              <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark w-full" aria-label="Speed" />
+              <input data-bind="speed" type="range" min="60" max="400" step="5" class="slider-dark w-64 lg:w-72" aria-label="Speed" />
               <span data-val="speed" class="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-75">140</span>
             </div>
           </div>
-          <div class="flex-1 md:hidden"></div>
 
           <!-- Right: ghost icon + label controls -->
           <div class="flex shrink-0 items-center gap-0.5 sm:gap-1">
@@ -398,7 +415,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
               <span class="text-sm text-white/80">Speed</span>
               <span class="font-mono text-[11px] tabular-nums text-white/60"><span data-val="speed">140</span> wpm</span>
             </div>
-            <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark mt-2.5 w-full" aria-label="Speed (words per minute)" />
+            <input data-bind="speed" type="range" min="60" max="400" step="5" class="slider-dark mt-2.5 w-full" aria-label="Speed (words per minute)" />
           </div>
           <div class="mt-5 flex items-center justify-between">
             <span class="text-sm text-white/80">Countdown before start</span>
@@ -493,6 +510,13 @@ You're ready. Clear the box, drop in your own words, and go.`;
         </section>
       </div>
     </aside>
+  </div>
+
+  <!-- ══════════════════════ TOAST (import feedback) ══════════════════════ -->
+  <div id="toast" hidden class="pointer-events-none fixed inset-x-0 bottom-24 z-[70] flex justify-center px-4">
+    <div id="toast-inner" class="flex max-w-[90vw] items-center gap-2 rounded-full border border-hairline bg-ink px-4 py-2 text-sm font-medium text-canvas shadow-[0_8px_24px_-8px_rgba(0,0,0,.35)]">
+      <span id="toast-msg" class="truncate"></span>
+    </div>
   </div>
 </Layout>
 
@@ -620,8 +644,15 @@ You're ready. Clear the box, drop in your own words, and go.`;
   #stage.hide-ui #controls-wrap { max-height: 0; opacity: 0; pointer-events: none; }
   #stage.hide-ui #controls-card { transform: translateY(40px); }
   @media (prefers-reduced-motion: reduce) {
-    #drawer, #drawer-overlay, #rt-settings, #rt-scrim, .tp-fade, #controls-wrap, #controls-card { transition: none; }
+    #drawer, #drawer-overlay, #rt-settings, #rt-scrim, .tp-fade, #controls-wrap, #controls-card, #toast { transition: none; }
   }
+  /* import: drag-over highlight on the editor card */
+  #editor-card { transition: border-color .15s ease, box-shadow .15s ease; }
+  #editor-card.drag-over { border-color: var(--color-link); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-link) 18%, transparent); }
+  /* import: transient toast */
+  #toast { opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast-inner[data-state="error"] { background: #b42318; color: #fff; border-color: transparent; }
 </style>
 
 <script>
@@ -636,7 +667,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
     serif: 'Georgia, "Times New Roman", serif',
     mono:  'var(--font-mono)',
   };
-  const LIMITS = { speed: [60, 320], fontsize: [24, 140], width: [0, 90], lineheight: [1.1, 2.4], readline: [0, 70] };
+  const LIMITS = { speed: [60, 400], fontsize: [24, 140], width: [0, 90], lineheight: [1.1, 2.4], readline: [0, 70] };
   const REFLOW = new Set(['fontsize', 'width', 'lineheight', 'font', 'readline']); // change text/scroll geometry
   const KEY = 'teleprompterlab:v1';
 
@@ -684,6 +715,11 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const settingsBtn = $('settings-btn');
   const guideEl = $('guide');
   const playpauseEl = $('playpause');
+  const importBtn = $('import-btn');
+  const importInput = $('import-file');
+  const importLabel = $('import-label');
+  const editorCard = $('editor-card');
+  const dropHint = $('drop-hint');
 
   // Runtime scroll state
   let offset = 0, maxOffset = 0, playing = false, rafId = null, lastT = 0, readPxG = 0;
@@ -1167,6 +1203,67 @@ You're ready. Clear the box, drop in your own words, and go.`;
     $('fullscreen').setAttribute('aria-pressed', String(fs));
   }
 
+  // ─────────────────────────── Toast ───────────────────────────
+  let toastTimer = null;
+  function showToast(msg, isError = false) {
+    const t = $('toast'); if (!t) return;
+    $('toast-msg').textContent = msg;
+    $('toast-inner').dataset.state = isError ? 'error' : 'ok';
+    t.hidden = false;
+    requestAnimationFrame(() => t.classList.add('show'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.classList.remove('show');
+      setTimeout(() => { t.hidden = true; }, 200);
+    }, isError ? 4200 : 2400);
+  }
+
+  // ─────────────────────────── Import (.txt / .docx) ───────────────────────────
+  function setScript(text) {
+    state.text = text;
+    scriptEl.value = text;
+    updateStats();
+    save();
+  }
+  // Lazy — the mammoth chunk is fetched only the first time a .docx is actually imported,
+  // so it never touches the initial page load.
+  async function readDocx(file) {
+    const mammoth = await import('mammoth');
+    const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+    return value;
+  }
+  async function importFile(file) {
+    if (!file) return;
+    const name = file.name || '';
+    const ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+    const type = file.type || '';
+    const isDocx = ext === 'docx' || type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    const isText = ext === 'txt' || ext === 'md' || ext === 'text' || type.startsWith('text/');
+    if (!isDocx && !isText) { showToast('Unsupported file — use .txt or .docx', true); return; }
+    if (file.size > 25 * 1024 * 1024) { showToast('That file is too large to import', true); return; }
+
+    importBtn?.setAttribute('aria-busy', 'true');
+    const prevLabel = importLabel ? importLabel.textContent : null;
+    if (importLabel) importLabel.textContent = 'Importing…';
+    try {
+      let text = isDocx ? await readDocx(file) : await file.text();
+      // Normalize newlines; collapse the runs of blank lines Word tends to emit.
+      text = (text || '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (!text) { showToast('That file looks empty', true); return; }
+      setScript(text);
+      scriptEl.focus();
+      scriptEl.setSelectionRange(0, 0);
+      scriptEl.scrollTop = 0;
+      showToast(`Imported “${name}”`);
+    } catch {
+      showToast('Could not read that file — try re-saving it', true);
+    } finally {
+      importBtn?.removeAttribute('aria-busy');
+      if (importLabel && prevLabel != null) importLabel.textContent = prevLabel;
+    }
+  }
+  const dtHasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+
   // ─────────────────────────── Wiring ───────────────────────────
   function init() {
     loadState();
@@ -1207,6 +1304,40 @@ You're ready. Clear the box, drop in your own words, and go.`;
       Object.assign(state, defaults, { text });
       applyTextStyle(); syncControls(); updateStats(); save();
     });
+
+    // Import (.txt / .docx) — button opens the picker; picking runs importFile
+    importBtn.addEventListener('click', () => importInput.click());
+    importInput.addEventListener('change', () => {
+      const f = importInput.files && importInput.files[0];
+      importFile(f);
+      importInput.value = ''; // allow re-picking the same file
+    });
+    // Drag-and-drop onto the editor card — the effortless path
+    let dragDepth = 0;
+    editorCard.addEventListener('dragenter', (e) => {
+      if (!dtHasFiles(e)) return;
+      e.preventDefault();
+      if (++dragDepth === 1) { editorCard.classList.add('drag-over'); if (dropHint) dropHint.hidden = false; }
+    });
+    editorCard.addEventListener('dragover', (e) => {
+      if (!dtHasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+    });
+    editorCard.addEventListener('dragleave', (e) => {
+      if (!dtHasFiles(e)) return;
+      if (--dragDepth <= 0) { dragDepth = 0; editorCard.classList.remove('drag-over'); if (dropHint) dropHint.hidden = true; }
+    });
+    editorCard.addEventListener('drop', (e) => {
+      if (!dtHasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0; editorCard.classList.remove('drag-over'); if (dropHint) dropHint.hidden = true;
+      importFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+    // Swallow file drops elsewhere so the browser never navigates away from the app
+    // (text drags into the textarea stay native — we only intercept files).
+    window.addEventListener('dragover', (e) => { if (dtHasFiles(e)) e.preventDefault(); });
+    window.addEventListener('drop', (e) => { if (dtHasFiles(e) && !editorCard.contains(e.target)) e.preventDefault(); });
 
     // Drawer
     $('open-settings').addEventListener('click', openDrawer);
