@@ -150,13 +150,14 @@ You're ready. Clear the box, drop in your own words, and go.`;
         </div>
         <input id="d-size" data-bind="fontsize" type="range" min="24" max="140" step="2" class="mt-3 w-full" />
       </div>
-      <!-- Width -->
+      <!-- Script width -->
       <div>
         <div class="flex items-center justify-between">
-          <label for="d-width" class="text-sm font-medium text-ink">Text width</label>
+          <label for="d-width" class="text-sm font-medium text-ink">Script width</label>
           <span class="font-mono text-xs text-body" style="font-variant-numeric:tabular-nums"><span data-val="width">72</span> %</span>
         </div>
-        <input id="d-width" data-bind="width" type="range" min="40" max="100" step="1" class="mt-3 w-full" />
+        <input id="d-width" data-bind="width" type="range" min="0" max="90" step="1" class="mt-3 w-full" />
+        <p class="mt-2 text-xs text-mute">0% puts one word per line.</p>
       </div>
       <!-- Line height -->
       <div>
@@ -245,53 +246,80 @@ You're ready. Clear the box, drop in your own words, and go.`;
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
 
-    <!-- Bottom dock: collapsible controls ABOVE a persistent progress + timer strip -->
-    <div id="dock" class="absolute inset-x-0 bottom-0 z-40 flex flex-col px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-8"
-      style="background:linear-gradient(to top, rgba(0,0,0,.6), transparent)">
+    <!-- Bottom dock: floating control chip + pure-overlay progress line (no scrim) -->
+    <div id="dock" class="absolute inset-x-0 bottom-0 z-40 flex flex-col">
 
-      <!-- Controls (collapse downward on play / auto-hide) -->
+      <!-- Layout popover: Script width -->
+      <div id="layout-pop" hidden class="absolute bottom-full right-3 z-50 mb-2 w-64 rounded-xl border p-3.5 sm:right-4"
+        style="background:color-mix(in srgb, var(--tp-bg) 95%, transparent); border-color:color-mix(in srgb, var(--tp-fg) 16%, transparent); box-shadow:0 12px 32px -10px rgba(0,0,0,.6);">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-[var(--tp-fg)]">Script width</span>
+          <span class="font-mono text-[11px] tabular-nums text-[var(--tp-fg)] opacity-80"><span data-val="width">72</span> %</span>
+        </div>
+        <input data-bind="width" type="range" min="0" max="90" step="1" class="slider-dark mt-3 w-full" aria-label="Script width" />
+        <p class="mt-2 text-[11px] leading-snug text-[var(--tp-fg)] opacity-60">0% puts one word per line.</p>
+      </div>
+
+      <!-- Controls (floating glass chip; collapse downward on play / auto-hide) -->
       <div id="controls-wrap" class="overflow-hidden">
-        <div id="controls-card" class="mx-auto mb-2.5 flex w-full max-w-5xl flex-col gap-3 rounded-2xl bg-white/10 p-3 backdrop-blur-md sm:flex-row sm:items-center">
-          <div class="flex items-center justify-center gap-2">
-            <button id="restart" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Restart (R)">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.34 5.66M4 12V7m0 5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div id="controls-card" class="mx-3 mt-3 flex items-center gap-2 rounded-xl px-2.5 py-2 sm:mx-4 sm:gap-3 sm:px-3"
+          style="background:#232323db; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);">
+          <!-- Left: primary play + restart -->
+          <div class="flex shrink-0 items-center gap-2">
+            <button id="playpause" class="dock-primary-btn inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition hover:scale-[1.03] active:scale-100 sm:px-4" aria-label="Play/Pause (Space)">
+              <svg id="icon-play" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" aria-hidden="true" hidden width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+              <span id="pp-label">Play</span>
             </button>
-            <button id="playpause" class="grid h-14 w-14 place-items-center rounded-full bg-[var(--tp-fg)] text-[var(--tp-bg)] shadow-lg transition hover:scale-105" aria-label="Play/Pause (Space)">
-              <svg id="icon-play" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              <svg id="icon-pause" aria-hidden="true" hidden width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-            </button>
-            <button data-toggle="mirror" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Mirror (M)" aria-pressed="false">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button id="fullscreen" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20" aria-label="Toggle fullscreen (F)" aria-pressed="false">
-              <svg id="icon-fs-enter" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <svg id="icon-fs-exit" aria-hidden="true" hidden width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m8 0v-3a2 2 0 0 1 2-2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <button id="restart" class="dock-icon-btn grid h-10 w-10 shrink-0 place-items-center rounded-full" aria-label="Restart (R)">
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.34 5.66M4 12V7m0 5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
-          <div class="flex flex-1 items-center gap-4">
+
+          <!-- Middle: sliders (desktop) -->
+          <div class="ml-1 hidden flex-1 items-center gap-5 md:flex">
             <div class="flex flex-1 items-center gap-2">
-              <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SPD</span>
+              <span class="w-8 shrink-0 font-mono text-[11px] opacity-60">SPD</span>
               <input data-bind="speed" type="range" min="60" max="320" step="5" class="slider-dark w-full" aria-label="Speed" />
-              <span data-val="speed" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">140</span>
+              <span data-val="speed" class="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-75">140</span>
             </div>
             <div class="flex flex-1 items-center gap-2">
-              <span class="w-10 shrink-0 font-mono text-[11px] opacity-70">SIZE</span>
+              <span class="w-8 shrink-0 font-mono text-[11px] opacity-60">SIZE</span>
               <input data-bind="fontsize" type="range" min="24" max="140" step="2" class="slider-dark w-full" aria-label="Font size" />
-              <span data-val="fontsize" class="w-12 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-80">56</span>
+              <span data-val="fontsize" class="w-11 shrink-0 text-right font-mono text-[11px] tabular-nums opacity-75">56</span>
             </div>
+          </div>
+          <div class="flex-1 md:hidden"></div>
+
+          <!-- Right: ghost icon + label controls -->
+          <div class="flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <button id="layout-btn" class="dock-btn" aria-label="Layout — script width" aria-haspopup="true" aria-expanded="false">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <span class="hidden sm:inline">Layout</span>
+            </button>
+            <button data-toggle="mirror" class="dock-btn" aria-label="Mirror (M)" aria-pressed="false">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="hidden sm:inline">Mirror</span>
+            </button>
+            <button id="fullscreen" class="dock-btn" aria-label="Toggle fullscreen (F)" aria-pressed="false">
+              <svg id="icon-fs-enter" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg id="icon-fs-exit" aria-hidden="true" hidden width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m8 0v-3a2 2 0 0 1 2-2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="hidden sm:inline">Fullscreen</span>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Persistent progress + timer (always at the very bottom) -->
-      <div class="w-full">
-        <div class="mb-1.5 flex items-center justify-between font-mono text-[11px] tabular-nums">
-          <span id="tp-elapsed" class="text-[var(--tp-fg)]">0:00</span>
-          <span id="tp-total" class="text-[var(--tp-fg)] opacity-55">0:00</span>
-        </div>
-        <div id="progress-track" class="h-1.5 w-full cursor-pointer rounded-full bg-white/15">
-          <div id="progress" class="h-full w-0 rounded-full bg-[var(--tp-fg)] transition-[width] duration-100 ease-linear"></div>
-        </div>
+      <!-- Times (overlay text with a subtle shadow for legibility) -->
+      <div class="flex items-center justify-between px-3.5 pb-1.5 pt-2 font-mono text-[19px] font-semibold tabular-nums sm:px-5"
+        style="text-shadow:0 1px 3px color-mix(in srgb, var(--tp-bg) 80%, transparent);">
+        <span id="tp-elapsed" class="text-[var(--tp-fg)] opacity-80">0:00</span>
+        <span id="tp-total" class="text-[var(--tp-fg)] opacity-55">0:00</span>
+      </div>
+
+      <!-- Pure-overlay progress line at the very bottom edge (no scrim behind it) -->
+      <div id="progress-track" class="h-[7px] w-full cursor-pointer" style="background:color-mix(in srgb, var(--tp-fg) 10%, transparent)">
+        <div id="progress" class="h-full w-0 transition-[width] duration-100 ease-linear" style="background:color-mix(in srgb, var(--tp-fg) 55%, var(--tp-bg))"></div>
       </div>
     </div>
   </div>
@@ -315,8 +343,32 @@ You're ready. Clear the box, drop in your own words, and go.`;
   .theme-swatch { transition: transform .15s ease; }
   .theme-swatch:hover { transform: scale(1.08); }
   .theme-swatch[aria-pressed="true"] { --tw-ring-color: var(--color-link); }
-  /* runtime mirror toggle active */
-  #controls [data-toggle][aria-pressed="true"] { background: var(--tp-fg); color: var(--tp-bg); }
+  /* runtime dock: ghost icon+label buttons (theme-adaptive via --tp tokens) */
+  .dock-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 10px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; line-height: 1;
+    color: var(--tp-fg); opacity: .82;
+    transition: background-color .15s ease, opacity .15s ease, color .15s ease;
+  }
+  .dock-btn:hover { opacity: 1; background: color-mix(in srgb, var(--tp-fg) 12%, transparent); }
+  .dock-btn[aria-pressed="true"] { opacity: 1; background: color-mix(in srgb, var(--tp-fg) 30%, transparent); color: var(--tp-fg); }
+  /* runtime dock: primary play/pause pill — subtle raised chip */
+  .dock-primary-btn {
+    color: var(--tp-fg);
+    background: color-mix(in srgb, var(--tp-fg) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tp-fg) 22%, transparent);
+    transition: background-color .15s ease, transform .12s ease;
+  }
+  .dock-primary-btn:hover { background: color-mix(in srgb, var(--tp-fg) 24%, transparent); }
+  /* runtime dock: secondary circular icon button (restart) */
+  .dock-icon-btn {
+    color: var(--tp-fg);
+    background: color-mix(in srgb, var(--tp-fg) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tp-fg) 18%, transparent);
+    transition: background-color .15s ease;
+  }
+  .dock-icon-btn:hover { background: color-mix(in srgb, var(--tp-fg) 16%, transparent); }
   /* drawer + overlay open states */
   #drawer { transform: translateX(100%); transition: transform .22s ease-out; }
   #drawer.open { transform: translateX(0); }
@@ -347,7 +399,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
     serif: 'Georgia, "Times New Roman", serif',
     mono:  'var(--font-mono)',
   };
-  const LIMITS = { speed: [60, 320], fontsize: [24, 140], width: [40, 100], lineheight: [1.1, 2.4] };
+  const LIMITS = { speed: [60, 320], fontsize: [24, 140], width: [0, 90], lineheight: [1.1, 2.4] };
   const REFLOW = new Set(['fontsize', 'width', 'lineheight', 'font']); // change text height
   const KEY = 'teleprompterlab:v1';
   const READ_RATIO = 0.42;
@@ -372,6 +424,8 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const countNumEl = $('count-num');
   const drawer = $('drawer');
   const overlay = $('drawer-overlay');
+  const layoutBtn = $('layout-btn');
+  const layoutPop = $('layout-pop');
 
   // Runtime scroll state
   let offset = 0, maxOffset = 0, playing = false, rafId = null, lastT = 0;
@@ -422,7 +476,8 @@ You're ready. Clear the box, drop in your own words, and go.`;
     textEl.style.fontSize = state.fontsize + 'px';
     textEl.style.lineHeight = String(state.lineheight);
     textEl.style.fontFamily = FONTS[state.font] || FONTS.sans;
-    textEl.style.maxWidth = state.width + '%';
+    // width 0 collapses the column to the longest word → ~one word per line (no char-breaking)
+    textEl.style.maxWidth = state.width <= 0 ? 'min-content' : state.width + '%';
     textEl.style.transform = `scale(${state.mirror ? -1 : 1}, ${state.flip ? -1 : 1})`;
   }
 
@@ -469,6 +524,8 @@ You're ready. Clear the box, drop in your own words, and go.`;
     // NB: SVG elements have no `hidden` IDL property — must toggle the attribute itself.
     $('icon-play').toggleAttribute('hidden', playing);
     $('icon-pause').toggleAttribute('hidden', !playing);
+    const ppLabel = $('pp-label');
+    if (ppLabel) ppLabel.textContent = playing ? 'Pause' : 'Play';
     // On play: keep the bar visible briefly so the ▶→⏸ flip is seen, then slide it away.
     if (playing) { stage.classList.remove('hide-ui'); scheduleHide(500); }
     else showUI();
@@ -488,6 +545,13 @@ You're ready. Clear the box, drop in your own words, and go.`;
   const toggleMirror = () => { state.mirror = !state.mirror; onSettingChange('mirror'); };
   const toggleFlip = () => { state.flip = !state.flip; onSettingChange('flip'); };
 
+  // ─────────────────────────── Layout popover (script width) ───────────────────────────
+  function setLayoutPop(open) {
+    if (!layoutPop) return;
+    layoutPop.hidden = !open;
+    layoutBtn?.setAttribute('aria-expanded', String(open));
+  }
+
   // ─────────────────────────── Auto-hide controls ───────────────────────────
   let hideTimer = null;
   function showUI() {
@@ -497,7 +561,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   function scheduleHide(delay = 2600) {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (playing) stage.classList.add('hide-ui'); }, delay);
+    hideTimer = setTimeout(() => { if (playing) { stage.classList.add('hide-ui'); setLayoutPop(false); } }, delay);
   }
 
   // ─────────────────────────── Settings drawer ───────────────────────────
@@ -546,6 +610,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
     setTimeout(tick, 800);
   }
   function closeStage() {
+    setLayoutPop(false);
     setPlaying(false);
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     stage.hidden = true;
@@ -621,8 +686,14 @@ You're ready. Clear the box, drop in your own words, and go.`;
     $('fullscreen').addEventListener('click', toggleFullscreen);
     document.addEventListener('fullscreenchange', syncFsIcon);
 
-    // Tap text to toggle play; pointer wakes controls
-    $('scroller').addEventListener('click', () => setPlaying(!playing));
+    // Layout popover (script width)
+    layoutBtn.addEventListener('click', (e) => { e.stopPropagation(); setLayoutPop(layoutPop.hidden); showUI(); });
+
+    // Tap text to toggle play (or dismiss an open popover); pointer wakes controls
+    $('scroller').addEventListener('click', () => {
+      if (!layoutPop.hidden) { setLayoutPop(false); return; }
+      setPlaying(!playing);
+    });
     ['mousemove', 'touchstart', 'pointerdown'].forEach((ev) =>
       stage.addEventListener(ev, showUI, { passive: true }));
 
@@ -644,6 +715,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
       switch (e.key) {
         case ' ': case 'Spacebar': e.preventDefault(); setPlaying(!playing); break;
         case 'Escape':
+          if (!layoutPop.hidden) { setLayoutPop(false); break; }
           // First Esc exits native fullscreen (browser-handled); stay on the teleprompter.
           if (!document.fullscreenElement) closeStage();
           break;
