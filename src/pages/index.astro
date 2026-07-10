@@ -32,26 +32,26 @@ You're ready. Clear the box, drop in your own words, and go.`;
     </header>
 
     <!-- Main: heading + script fills viewport -->
-    <main class="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 overflow-hidden px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-6 lg:max-w-5xl xl:max-w-6xl">
-      <div class="shrink-0">
+    <main class="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 overflow-hidden px-4 pb-4 pt-3 sm:gap-5 sm:px-6 sm:pt-5 lg:max-w-5xl xl:max-w-6xl">
+      <div class="w-full shrink-0 lg:max-w-4xl xl:max-w-5xl">
         <h1 class="text-xl font-semibold tracking-tight text-ink sm:text-2xl sm:tracking-[-0.5px] lg:text-3xl">
           The free online teleprompter.
         </h1>
-        <p class="mt-1.5 max-w-2xl text-pretty text-sm leading-snug text-body sm:text-[15px]">
+        <p class="mt-2 max-w-2xl text-pretty text-sm leading-snug text-body sm:text-[15px]">
           Paste a script, set your pace, and start reading in seconds — an <span class="whitespace-nowrap">online teleprompter</span> that runs in your browser, customizable in Settings.
         </p>
         <!-- quick feature chips — first 3 on mobile, all 5 on large screens -->
-        <ul class="mt-3.5 flex flex-wrap items-center gap-2" aria-hidden="true">
-          <li class="feat-chip"><span class="feat-dot" style="background:var(--color-link)"></span>Adjustable speed</li>
-          <li class="feat-chip"><span class="feat-dot" style="background:var(--color-cyan)"></span>Voice scroll</li>
-          <li class="feat-chip"><span class="feat-dot" style="background:var(--color-pink)"></span>Mirror mode</li>
-          <li class="feat-chip feat-chip--wide"><span class="feat-dot" style="background:var(--color-violet)"></span>Keyboard control</li>
-          <li class="feat-chip feat-chip--wide"><span class="feat-dot" style="background:var(--color-amber)"></span>100% private</li>
+        <ul class="mt-4 flex flex-wrap items-center gap-2" aria-hidden="true">
+          <li class="feat-chip"><svg class="feat-ico" style="color:var(--color-link)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18a8 8 0 1 1 13 0"/><path d="M12 13l3.5-3.5"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg>Adjustable speed</li>
+          <li class="feat-chip"><svg class="feat-ico" style="color:var(--color-cyan)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>Voice scroll</li>
+          <li class="feat-chip"><svg class="feat-ico" style="color:var(--color-pink)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M8 7 4 12l4 5V7Z"/><path d="M16 7l4 5-4 5V7Z"/></svg>Mirror mode</li>
+          <li class="feat-chip feat-chip--wide"><svg class="feat-ico" style="color:var(--color-violet)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>Keyboard control</li>
+          <li class="feat-chip feat-chip--wide"><svg class="feat-ico" style="color:var(--color-amber)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>100% private</li>
         </ul>
       </div>
 
       <!-- Editor card fills remaining height -->
-      <div id="editor-card" class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-hairline bg-canvas shadow-[0_1px_1px_rgba(0,0,0,.03),0_8px_24px_-12px_rgba(0,0,0,.08)]">
+      <div id="editor-card" class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-hairline bg-canvas shadow-[0_1px_2px_rgba(0,0,0,.04),0_12px_32px_-14px_rgba(0,0,0,.14)] lg:max-w-4xl xl:max-w-5xl">
         <textarea
           id="script"
           class="block min-h-0 w-full flex-1 resize-none overscroll-contain border-0 bg-transparent p-5 text-base leading-relaxed text-ink outline-none placeholder:text-mute sm:p-6 sm:text-[17px]"
@@ -108,7 +108,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
             <span class="hidden sm:inline">Settings</span>
           </button>
           <button id="start" type="button"
-            class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-canvas shadow-[0_6px_20px_-6px_rgba(0,0,0,.4)] transition-all hover:scale-[1.03] hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,.5)] active:scale-100 sm:px-6">
+            class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-link px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_-6px_rgba(0,112,243,.45)] transition-all hover:scale-[1.03] hover:bg-link-deep hover:shadow-[0_10px_28px_-6px_rgba(0,112,243,.6)] active:scale-100 sm:px-6">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="sm:hidden">Open</span>
             <span class="hidden sm:inline">Open teleprompter</span>
@@ -536,15 +536,20 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
   /* homepage hero feature chips */
   .feat-chip {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 5px 12px 5px 10px; border-radius: 100px;
-    font-size: 12.5px; font-weight: 500; line-height: 1;
-    color: var(--color-body);
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px 5px 9px; border-radius: 100px;
+    font-size: 13px; font-weight: 600; line-height: 1;
+    color: var(--color-ink);
     background: var(--color-canvas);
     border: 1px solid var(--color-hairline);
     box-shadow: 0 1px 1px rgba(0, 0, 0, .02);
   }
-  .feat-dot { height: 6px; width: 6px; border-radius: 9999px; flex: none; }
+  .feat-ico { height: 15px; width: 15px; flex: none; }
+  /* mobile: shrink chips a touch so all three sit on one line */
+  @media (max-width: 560px) {
+    .feat-chip { gap: 5px; padding: 4px 9px 4px 7px; font-size: 12px; }
+    .feat-ico { height: 14px; width: 14px; }
+  }
   /* extra chips: hidden on mobile, shown from the lg breakpoint up */
   .feat-chip--wide { display: none; }
   @media (min-width: 1024px) { .feat-chip--wide { display: inline-flex; } }
