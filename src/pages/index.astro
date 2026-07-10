@@ -32,19 +32,22 @@ You're ready. Clear the box, drop in your own words, and go.`;
     </header>
 
     <!-- Main: heading + script fills viewport -->
-    <main class="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 overflow-hidden px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-6">
-      <!-- soft brand mesh accent -->
-      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-40 max-w-2xl opacity-50 blur-3xl"
-        style="background: radial-gradient(40% 60% at 20% 30%, rgba(0,124,240,.16), transparent 70%), radial-gradient(40% 60% at 80% 20%, rgba(255,0,128,.12), transparent 70%), radial-gradient(50% 60% at 55% 60%, rgba(80,227,194,.14), transparent 70%);">
-      </div>
-
+    <main class="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 overflow-hidden px-4 pb-3 pt-4 sm:gap-4 sm:px-6 sm:pt-6 lg:max-w-5xl xl:max-w-6xl">
       <div class="shrink-0">
-        <h1 class="text-xl font-semibold tracking-tight text-ink sm:text-2xl sm:tracking-[-0.5px]">
+        <h1 class="text-xl font-semibold tracking-tight text-ink sm:text-2xl sm:tracking-[-0.5px] lg:text-3xl">
           The free online teleprompter.
         </h1>
-        <p class="mt-1 max-w-2xl text-sm leading-snug text-body">
-          Adjustable speed, mirror mode, and keyboard control — running entirely in your browser. No sign-up, nothing uploaded.
+        <p class="mt-1.5 max-w-2xl text-pretty text-sm leading-snug text-body sm:text-[15px]">
+          Paste a script, set your pace, and start reading in seconds — an <span class="whitespace-nowrap">online teleprompter</span> that runs in your browser, customizable in Settings.
         </p>
+        <!-- quick feature chips — first 3 on mobile, all 5 on large screens -->
+        <ul class="mt-3.5 flex flex-wrap items-center gap-2" aria-hidden="true">
+          <li class="feat-chip"><span class="feat-dot" style="background:var(--color-link)"></span>Adjustable speed</li>
+          <li class="feat-chip"><span class="feat-dot" style="background:var(--color-cyan)"></span>Voice scroll</li>
+          <li class="feat-chip"><span class="feat-dot" style="background:var(--color-pink)"></span>Mirror mode</li>
+          <li class="feat-chip feat-chip--wide"><span class="feat-dot" style="background:var(--color-violet)"></span>Keyboard control</li>
+          <li class="feat-chip feat-chip--wide"><span class="feat-dot" style="background:var(--color-amber)"></span>100% private</li>
+        </ul>
       </div>
 
       <!-- Editor card fills remaining height -->
@@ -69,7 +72,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
 
     <!-- Bottom bar -->
     <footer class="shrink-0 border-t border-hairline bg-canvas-soft/90 backdrop-blur-md">
-      <div class="mx-auto flex w-full max-w-4xl items-center gap-3 px-4 py-2.5 sm:gap-4 sm:px-6">
+      <div class="mx-auto flex w-full max-w-4xl items-center gap-3 px-4 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:gap-4 sm:px-6 sm:pt-3 sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:max-w-5xl xl:max-w-6xl">
         <!-- stats -->
         <div class="flex shrink-0 items-center gap-2 font-mono text-xs text-body sm:gap-3">
           <span><span id="stat-words" class="text-ink" style="font-variant-numeric:tabular-nums">0</span> words</span>
@@ -105,7 +108,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
             <span class="hidden sm:inline">Settings</span>
           </button>
           <button id="start" type="button"
-            class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-4 py-2 text-sm font-medium text-canvas transition-transform hover:scale-[1.02] active:scale-100 sm:px-5">
+            class="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-canvas shadow-[0_6px_20px_-6px_rgba(0,0,0,.4)] transition-all hover:scale-[1.03] hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,.5)] active:scale-100 sm:px-6">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="sm:hidden">Open</span>
             <span class="hidden sm:inline">Open teleprompter</span>
@@ -244,7 +247,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
   <!-- ══════════════════════ TELEPROMPTER RUNTIME ══════════════════════ -->
   <div id="stage" hidden
     class="fixed inset-0 z-50 overflow-hidden overscroll-contain bg-[var(--tp-bg)] text-[var(--tp-fg)]"
-    style="--tp-bg:#0a0a0a; --tp-fg:#f5f5f5; --read:42%; color-scheme:dark;">
+    style="--tp-bg:#0a0a0a; --tp-fg:#f5f5f5; --read:33%; color-scheme:dark;">
 
     <!-- Reading guide -->
     <div id="guide" class="pointer-events-none absolute inset-x-0 z-20" style="top:var(--read)">
@@ -471,7 +474,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
           <div class="mt-5">
             <div class="flex items-center justify-between">
               <span class="text-sm text-white/80">Position</span>
-              <span class="font-mono text-[11px] tabular-nums text-white/60"><span data-val="readline">42</span> %</span>
+              <span class="font-mono text-[11px] tabular-nums text-white/60"><span data-val="readline">33</span> %</span>
             </div>
             <input data-bind="readline" type="range" min="0" max="70" step="1" class="slider-dark mt-2.5 w-full" aria-label="Read line position" />
             <p class="mt-2 text-[11px] text-white/45">Lower % sits nearer the top — closer to a webcam above the screen.</p>
@@ -531,6 +534,20 @@ You're ready. Clear the box, drop in your own words, and go.`;
     color: var(--color-body);
     white-space: nowrap;
   }
+  /* homepage hero feature chips */
+  .feat-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 12px 5px 10px; border-radius: 100px;
+    font-size: 12.5px; font-weight: 500; line-height: 1;
+    color: var(--color-body);
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .02);
+  }
+  .feat-dot { height: 6px; width: 6px; border-radius: 9999px; flex: none; }
+  /* extra chips: hidden on mobile, shown from the lg breakpoint up */
+  .feat-chip--wide { display: none; }
+  @media (min-width: 1024px) { .feat-chip--wide { display: inline-flex; } }
   .seg { color: var(--color-body); transition: background-color .15s ease, color .15s ease; }
   .seg[aria-pressed="true"] { background: var(--color-ink); color: var(--color-canvas); }
   .toggle { color: var(--color-body); transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
@@ -680,7 +697,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
 
   const defaults = {
     text: '', speed: 140, fontsize: 56, width: 72, lineheight: 1.5, align: 'center',
-    readline: 42, guide: true, countdown: false,
+    readline: 33, guide: true, countdown: false,
     font: 'sans', theme: 'dark', mirror: false, flip: false, mode: 'auto',
   };
   const state = { ...defaults };
@@ -789,7 +806,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
   // ─────────────────────────── Measure / render ───────────────────────────
   function layout(keepRatio) {
     const vh = window.innerHeight;
-    const readPx = vh * ((state.readline ?? 42) / 100);        // top of the first line
+    const readPx = vh * ((state.readline ?? 33) / 100);        // top of the first line
     const lineH = state.fontsize * state.lineheight;            // one line box
     const anchorPx = Math.min(readPx + lineH, vh);             // guide/voice anchor sits just BELOW the first line
     readPxG = anchorPx;
