@@ -13,6 +13,7 @@
   --color-canvas-soft: #fafafa;
   --color-canvas-soft-2: #f5f5f5;
   --color-ink: #171717;
+  --color-ink-hover: #2a2a2a;
   --color-body: #4d4d4d;
   --color-mute: #888888;
   --color-hairline: #ebebeb;
@@ -36,6 +37,48 @@
   --radius-pill: 100px;
 }
 
+/* ─────────────────────────────────────────────────────────────
+   Dark mode — re-maps the surface/ink tokens. The utilities all
+   resolve through var(--color-*), so overriding the variables is
+   enough to re-theme the whole page.
+
+   Default follows the OS via prefers-color-scheme. A [data-theme]
+   attribute on <html> (written from localStorage before first
+   paint in Layout.astro) overrides the OS preference. The two
+   blocks below are kept in sync deliberately.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-canvas: #1c1c1c;
+    --color-canvas-soft: #141414;
+    --color-canvas-soft-2: #0a0a0a;
+    --color-ink: #ededed;
+    --color-ink-hover: #d4d4d4;
+    --color-body: #a3a3a3;
+    --color-mute: #6e6e6e;
+    --color-hairline: #2e2e2e;
+    --color-hairline-strong: #525252;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #1c1c1c;
+  --color-canvas-soft: #141414;
+  --color-canvas-soft-2: #0a0a0a;
+  --color-ink: #ededed;
+  --color-ink-hover: #d4d4d4;
+  --color-body: #a3a3a3;
+  --color-mute: #6e6e6e;
+  --color-hairline: #2e2e2e;
+  --color-hairline-strong: #525252;
+}
+
 /* Base */
 html {
   -webkit-text-size-adjust: 100%;
@@ -53,7 +96,7 @@ body {
 
 ::selection {
   background: var(--color-ink);
-  color: #f2f2f2;
+  color: var(--color-canvas);
 }
 
 button {

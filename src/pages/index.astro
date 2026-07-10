@@ -23,16 +23,26 @@ You're ready. Clear the box, drop in your own words, and go.`;
         </span>
         TeleprompterLab
       </a>
-      <span class="hidden items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs text-body ring-1 ring-hairline sm:inline-flex">
-        <span class="h-1.5 w-1.5 rounded-full bg-cyan"></span>
-        100% free · no sign-up
-      </span>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="hidden items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs text-body ring-1 ring-hairline sm:inline-flex">
+          <span class="h-1.5 w-1.5 rounded-full bg-cyan"></span>
+          100% free · no sign-up
+        </span>
+        <button id="theme-toggle" type="button"
+          class="grid h-8 w-8 place-items-center rounded-md border border-hairline bg-canvas text-body transition-colors hover:bg-canvas-soft-2 hover:text-ink"
+          aria-label="Toggle dark mode">
+          <!-- shown in light mode → click switches to dark -->
+          <svg class="theme-ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <!-- shown in dark mode → click switches to light -->
+          <svg class="theme-ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
     </header>
 
     <!-- Main: heading + script fills viewport -->
-    <main class="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 overflow-hidden px-4 pb-4 pt-3 sm:gap-5 sm:px-6 sm:pt-5 lg:max-w-5xl xl:max-w-6xl">
+    <main class="relative mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 overflow-hidden px-4 pb-4 pt-6 sm:gap-11 sm:px-6 sm:pt-9 lg:max-w-5xl xl:max-w-6xl">
       <div class="w-full shrink-0 lg:max-w-4xl xl:max-w-5xl">
-        <h1 class="text-lg font-semibold tracking-tight text-ink sm:text-xl sm:tracking-[-0.5px] lg:text-2xl">
+        <h1 class="text-3xl font-semibold tracking-tight text-ink sm:text-4xl sm:tracking-[-0.5px] lg:text-5xl">
           Free online teleprompter.
         </h1>
         <p class="mt-2 max-w-2xl text-pretty text-sm leading-snug text-body sm:text-[15px]">
@@ -115,7 +125,7 @@ You're ready. Clear the box, drop in your own words, and go.`;
             <span class="hidden sm:inline">Settings</span>
           </button>
           <button id="start" type="button"
-            class="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-white shadow-[0_6px_20px_-6px_rgba(0,0,0,.35)] transition-all hover:scale-[1.03] hover:bg-[#2a2a2a] hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,.45)] active:scale-100 sm:px-7">
+            class="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-canvas shadow-[0_6px_20px_-6px_rgba(0,0,0,.35)] transition-all hover:scale-[1.03] hover:bg-ink-hover hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,.45)] active:scale-100 sm:px-7">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="sm:hidden">Open</span>
             <span class="hidden sm:inline">Open teleprompter</span>
@@ -693,6 +703,16 @@ You're ready. Clear the box, drop in your own words, and go.`;
   #toast { opacity: 0; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease; }
   #toast.show { opacity: 1; transform: translateY(0); }
   #toast-inner[data-state="error"] { background: #b42318; color: #fff; border-color: transparent; }
+  /* dark-mode toggle: show the moon in light mode, the sun in dark mode —
+     resolved from data-theme / OS in CSS so the right icon paints immediately */
+  .theme-ico-sun { display: none; }
+  .theme-ico-moon { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-ico-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-ico-moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-ico-sun { display: block; }
+  :root[data-theme="dark"] .theme-ico-moon { display: none; }
 </style>
 
 <script>
@@ -1481,4 +1501,37 @@ You're ready. Clear the box, drop in your own words, and go.`;
   }
 
   init();
+</script>
+
+<script>
+  // ─────────────────────────── Light / dark theme toggle ───────────────────────────
+  // Default follows the OS (prefers-color-scheme); the toggle overrides it and the
+  // choice persists in localStorage. The pre-paint script in Layout.astro reads that
+  // value into <html data-theme> so there's no flash on load.
+  (() => {
+    const THEME_KEY = 'teleprompterlab:theme';
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const meta = document.getElementById('theme-color-meta');
+    if (!toggle) return;
+
+    const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // Effective theme = explicit override if set, else the OS preference.
+    const current = () => root.getAttribute('data-theme') || (prefersDark() ? 'dark' : 'light');
+
+    function apply(theme) {
+      root.setAttribute('data-theme', theme);
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#ffffff');
+      toggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    // Sync the accessible label with whatever painted on load.
+    apply(current());
+
+    toggle.addEventListener('click', () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+    });
+  })();
 </script>
