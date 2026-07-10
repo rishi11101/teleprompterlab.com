@@ -7,8 +7,8 @@ export interface Props {
 }
 
 const {
-  title = 'TeleprompterLab — Free Online Teleprompter, No Sign-up',
-  description = 'A free, full-screen online teleprompter. Adjustable speed & font size, mirror mode, word-count time estimate, keyboard shortcuts and auto-save. 100% private — runs entirely in your browser, no account, no limits.',
+  title = 'Free Online Teleprompter — Voice Scroll Mode, No Sign-Up',
+  description = 'A free, full-screen online teleprompter that runs in your browser. Adjust speed and font size, mirror the text, use keyboard shortcuts, or scroll hands-free with voice mode. 100% private, no sign-up.',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://teleprompterlab.com').href;
@@ -30,6 +30,7 @@ const jsonLd = {
   },
   featureList: [
     'Full-screen scrolling teleprompter',
+    'Hands-free voice scroll — text follows your speech',
     'Adjustable scroll speed and font size',
     'Mirror and flip mode for beam-splitter rigs',
     'Word count and reading-time estimate',
