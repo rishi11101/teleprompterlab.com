@@ -8,6 +8,53 @@ This is just a sample script. Paste your own words right here, or hit Import to 
 Open Settings to dial in your speed, font size, and width — or switch on mirror mode and voice scroll. When you're set, press Open teleprompter: it starts paused, so tap Space to begin and the arrow keys change speed as you read.
 
 You're ready. Clear the box, drop in your own words, and go.`;
+
+// FAQ — rendered as a visible accordion AND as FAQPage JSON-LD from this single source,
+// so the structured data always matches the on-page content (Google requires the match).
+const faqs = [
+  {
+    q: 'What is an online teleprompter?',
+    a: '<p>An online teleprompter is a browser-based tool that scrolls your script down the screen at a steady, adjustable pace, so you can read your lines while looking straight into the camera. TeleprompterLab is a free online teleprompter — paste or import your script, set a speed, and press play. There is nothing to download and no account to create; it runs entirely in your browser on any device.</p>',
+  },
+  {
+    q: 'Can I import a script file?',
+    a: '<p>Yes. You can paste text straight into the editor, or import a script from a .txt or .docx (Microsoft Word) file — click Import and choose the file, or drag and drop it onto the editor. Word formatting is cleaned up automatically so the text scrolls smoothly.</p>',
+  },
+  {
+    q: 'Is TeleprompterLab really free?',
+    a: '<p>Yes, it is completely free. There is no sign-up, no download, no trial, and no watermark on anything you record. Every feature — voice scroll, the timer, mirror mode, and the font and speed controls — is available to everyone at no cost.</p>',
+  },
+  {
+    q: 'How do I use my phone as a teleprompter?',
+    a: '<p>Open teleprompterlab.com in your phone browser (Safari on iPhone, Chrome on Android) and paste or import your script. Set the font size and speed, tap Open teleprompter, and press play. Prop the phone just below or beside your camera lens so your eyes stay close to the lens as you read. It works as an online teleprompter for both iPhone and Android, with no app to install.</p>',
+  },
+  {
+    q: 'How do I use my computer as a teleprompter?',
+    a: '<p>On a laptop or desktop, open the site, paste your script, and press Open teleprompter for a full-screen read. Position the window near your webcam so your gaze stays close to the lens. For meetings, run it as an online teleprompter for Zoom, Teams, or Meet — keep it in a window beside your call, or full-screen on a second monitor, and read while you present. Keyboard shortcuts let you play, pause, and change speed without reaching for the mouse.</p>',
+  },
+  {
+    q: 'What is voice scroll in a teleprompter?',
+    a: '<p>Voice scroll is a hands-free mode that listens to your voice and moves the script to match your pace. Instead of guessing a fixed speed, the text follows the words you actually say — it slows when you pause and keeps up when you speed up. It needs microphone access and works in Chrome or Edge; if voice is unavailable, the teleprompter falls back to steady auto-scroll.</p>',
+  },
+  {
+    q: 'What is mirror mode used for?',
+    a: '<p>Mirror mode flips the text horizontally so it reads correctly when reflected in beam-splitter teleprompter glass — the rig that lets you read directly over the camera lens. If you are reading straight off your screen you do not need it, but for a proper teleprompter setup it is essential. A separate vertical flip is also available for unusual camera mounts.</p>',
+  },
+  {
+    q: 'Is my script data private?',
+    a: '<p>Yes. Your script never leaves your device — it is not uploaded to any server. It is saved locally in your own browser so it is still there when you come back, and you can clear it at any time. Voice scroll uses your browser built-in speech recognition, and we do not record or store any audio.</p>',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 ---
 
 <Layout>
@@ -137,24 +184,160 @@ You're ready. Clear the box, drop in your own words, and go.`;
     </footer>
   </div>
 
-  <!-- ══════════════════════ BELOW-THE-FOLD CONTENT (placeholder) ══════════════════════ -->
+  <!-- ══════════════════════ FEATURES ══════════════════════ -->
   <section class="border-t border-hairline bg-canvas">
-    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-20">
-      <p class="font-mono text-xs tracking-wide text-mute">HOW IT WORKS</p>
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+      <p class="font-mono text-xs tracking-wide text-mute">FEATURES</p>
       <h2 class="mt-2 text-xl font-semibold tracking-tight text-ink sm:text-2xl sm:tracking-[-0.5px]">
-        Read naturally, hands-free.
+        Everything you need to read on camera.
       </h2>
-      <p class="mt-4 text-sm leading-relaxed text-body sm:text-base">
-        <em>Placeholder copy.</em> Paste your script above and press Open teleprompter — it opens paused
-        so you can settle, then tap <kbd class="kbd">Space</kbd> or Play to begin (flip on the optional
-        3-2-1 countdown for a running start). Your words move at a steady, adjustable pace
-        while you look straight down the lens. Tap <kbd class="kbd">Space</kbd> to pause or resume, nudge
-        the speed with the arrow keys mid-take, and flip on mirror mode if you're reading off beam-splitter
-        glass. Everything runs privately in your browser and saves automatically — no account, no uploads,
-        no limits.
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-body sm:text-base">
+        A full-screen online teleprompter that opens in your browser — no download, no sign-up. Set it up
+        once and read comfortably, whether you're recording, streaming, or on a call.
+      </p>
+
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <li class="feature-card">
+          <span class="feature-ic" style="color:var(--color-cyan)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+          </span>
+          <h3 class="feature-title">Voice scroll</h3>
+          <p class="feature-copy">The script follows your voice and keeps pace with you, so a pause or an ad-lib never leaves you reading ahead.</p>
+        </li>
+        <li class="feature-card">
+          <span class="feature-ic" style="color:var(--color-link)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 18a8 8 0 1 1 13 0"/><path d="M12 13l3.5-3.5"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <h3 class="feature-title">Adjustable speed &amp; timer</h3>
+          <p class="feature-copy">Dial in words-per-minute, then watch live word count plus elapsed and total time so every take lands on schedule.</p>
+        </li>
+        <li class="feature-card">
+          <span class="feature-ic" style="color:var(--color-pink)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M8 7 4 12l4 5V7Z"/><path d="M16 7l4 5-4 5V7Z"/></svg>
+          </span>
+          <h3 class="feature-title">Mirror &amp; flip mode</h3>
+          <p class="feature-copy">Flip the text horizontally for beam-splitter teleprompter glass, or vertically for less common camera rigs.</p>
+        </li>
+        <li class="feature-card">
+          <span class="feature-ic" style="color:var(--color-violet)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 15V3m0 0L8 7m4-4 4 4"/></svg>
+          </span>
+          <h3 class="feature-title">Import your script</h3>
+          <p class="feature-copy">Paste it in, or drag and drop a .txt or .docx file straight onto the editor — your Word documents come across clean.</p>
+        </li>
+        <li class="feature-card">
+          <span class="feature-ic" style="color:var(--color-amber)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>
+          </span>
+          <h3 class="feature-title">Keyboard control</h3>
+          <p class="feature-copy">Play, pause, change speed, resize, mirror, and go full-screen without touching the mouse. Controls fade away as you read.</p>
+        </li>
+        <li class="feature-card">
+          <span class="feature-ic" style="color:var(--color-cyan)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <h3 class="feature-title">Private &amp; watermark-free</h3>
+          <p class="feature-copy">Your script stays on your device and saves locally between visits. Nothing is uploaded, and recordings carry no watermark.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ ABOUT / SEO CONTENT ══════════════════════ -->
+  <section class="border-t border-hairline bg-canvas-soft">
+    <div class="prose-tp mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-20 lg:max-w-3xl">
+      <p class="font-mono text-xs tracking-wide text-mute">ABOUT THE TOOL</p>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl sm:tracking-[-0.5px]">
+        A free online teleprompter that just works.
+      </h2>
+
+      <h3>What is an online teleprompter?</h3>
+      <p>
+        An online teleprompter scrolls your script down the screen at a steady, readable pace so you can
+        look straight into the lens instead of glancing at notes. TeleprompterLab is a free online
+        teleprompter that runs entirely in your browser — there's nothing to install and no account to
+        create. Paste your words, choose a speed, and press play. That's the whole workflow, and it takes
+        about ten seconds.
+      </p>
+      <p>
+        Because it's a browser teleprompter, it behaves the same everywhere. Use it as an online
+        teleprompter for Windows or Mac on a laptop, or as an online teleprompter for iPhone and Android
+        with a phone propped next to your camera — the layout adapts to whatever screen you're reading from.
+      </p>
+
+      <h3>Read hands-free with voice scroll</h3>
+      <p>
+        Most prompters make you guess a scrolling speed and then fight to keep up. This voice scroll
+        teleprompter listens as you speak and moves the script to match your pace, so a natural pause or an
+        ad-lib never leaves the text running ahead of you. Prefer to set it and forget it? Auto mode scrolls
+        at a fixed words-per-minute you can nudge with the arrow keys mid-take, while manual mode hands
+        scrolling to your mouse or keyboard for full control.
+      </p>
+
+      <h3>Time your delivery</h3>
+      <p>
+        TeleprompterLab is an online teleprompter with a timer built in. It shows a live word count and an
+        estimated reading time before you start, then tracks elapsed and total time as you read — handy for
+        rehearsing to a fixed slot or keeping a video tight. It's the difference between hoping you'll land
+        on time and knowing you will.
+      </p>
+
+      <h3>Mirror mode, mounts, and calls</h3>
+      <p>
+        If you shoot through beam-splitter glass, mirror mode teleprompter support flips the text
+        horizontally so it reads correctly in the reflection, and a separate vertical flip covers unusual
+        rigs. Adjustable font size, line spacing, script width, and reading-line position let you dial in a
+        comfortable read from any distance. It doubles as an online teleprompter for Zoom, Teams, Meet, or
+        any call — open it in a window beside your meeting, or full-screen on a second monitor, and present
+        while you read.
+      </p>
+
+      <h3>Free, private, and watermark-free</h3>
+      <p>
+        TeleprompterLab is a free teleprompter with no download and no sign-up, and there's no watermark on
+        anything you record — it's a teleprompter online without watermark by design. Your script never
+        leaves your device. It's saved locally in your browser and restored the next time you open the page,
+        so every free online teleprompter session picks up where you left off. You can start from a blank
+        editor or import an existing script from a .txt or .docx file — just drag and drop it in.
+      </p>
+
+      <h3>Keyboard shortcuts for a smooth take</h3>
+      <p>
+        Once you're rolling, the whole teleprompter online is controllable without touching the mouse:
+        <kbd class="kbd">Space</kbd> plays and pauses, the arrow keys change speed, <kbd class="kbd">+</kbd>
+        and <kbd class="kbd">−</kbd> resize the text, <kbd class="kbd">M</kbd> mirrors,
+        <kbd class="kbd">F</kbd> goes full-screen, and <kbd class="kbd">Esc</kbd> gets you out. The controls
+        fade away while you read and reappear the moment you move, so nothing sits between you and the words.
+      </p>
+      <p>
+        If you've been hunting for the best online teleprompter — a fast, free script scroller online that
+        stays out of the way — TeleprompterLab was built for exactly that. Paste your script, press play, and
+        look up.
       </p>
     </div>
   </section>
+
+  <!-- ══════════════════════ FAQ ══════════════════════ -->
+  <section class="border-t border-hairline bg-canvas">
+    <div class="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-20">
+      <p class="font-mono text-xs tracking-wide text-mute">FAQ</p>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl sm:tracking-[-0.5px]">
+        Frequently asked questions
+      </h2>
+      <div class="mt-8 border-t border-hairline">
+        {faqs.map((f) => (
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>{f.q}</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-a" set:html={f.a}></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
 
   <!-- ══════════════════════ SETTINGS DRAWER ══════════════════════ -->
   <div id="drawer-overlay" hidden class="fixed inset-0 z-40 bg-black/30 opacity-0 transition-opacity duration-200"></div>
@@ -581,6 +764,59 @@ You're ready. Clear the box, drop in your own words, and go.`;
   /* extra chips: hidden on mobile, shown from the lg breakpoint up */
   .feat-chip--wide { display: none; }
   @media (min-width: 1024px) { .feat-chip--wide { display: inline-flex; } }
+  /* features grid cards */
+  .feature-card {
+    border-radius: 12px;
+    border: 1px solid var(--color-hairline);
+    background: var(--color-canvas-soft);
+    padding: 20px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .feature-card:hover {
+    border-color: var(--color-hairline-strong);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px -14px rgba(0, 0, 0, .18);
+  }
+  .feature-ic {
+    display: grid; place-items: center;
+    height: 38px; width: 38px; border-radius: 9px;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+  }
+  .feature-ic svg { height: 19px; width: 19px; }
+  .feature-title { margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--color-ink); }
+  .feature-copy { margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--color-body); }
+  /* about-the-tool prose */
+  .prose-tp h3 {
+    margin-top: 34px; margin-bottom: 8px;
+    font-size: 17px; font-weight: 600; letter-spacing: -.2px;
+    color: var(--color-ink);
+  }
+  .prose-tp p {
+    margin-top: 0; margin-bottom: 14px;
+    font-size: 15px; line-height: 1.7; color: var(--color-body);
+  }
+  .prose-tp p:last-child { margin-bottom: 0; }
+  .prose-tp .kbd { color: var(--color-body); }
+  /* FAQ accordion */
+  .faq-item { border-bottom: 1px solid var(--color-hairline); }
+  .faq-q {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    list-style: none; cursor: pointer;
+    padding: 18px 2px;
+    font-size: 16px; font-weight: 600; line-height: 1.45;
+    color: var(--color-ink);
+  }
+  .faq-q::-webkit-details-marker { display: none; }
+  .faq-q:hover .faq-chevron { color: var(--color-ink); }
+  .faq-chevron {
+    flex: none; height: 18px; width: 18px;
+    color: var(--color-mute);
+    transition: transform .2s ease, color .15s ease;
+  }
+  .faq-item[open] .faq-chevron { transform: rotate(180deg); }
+  .faq-a { padding: 0 2px 20px; }
+  .faq-a p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--color-body); }
+  @media (prefers-reduced-motion: reduce) { .faq-chevron { transition: color .15s ease; } }
   .seg { color: var(--color-body); transition: background-color .15s ease, color .15s ease; }
   .seg[aria-pressed="true"] { background: var(--color-ink); color: var(--color-canvas); }
   .toggle { color: var(--color-body); transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
