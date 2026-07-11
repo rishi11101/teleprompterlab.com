@@ -1,0 +1,98 @@
+---
+// Shared shell for the error pages (404, 500). Wraps the base Layout, reuses the
+// same slim header (logo + dark-mode toggle) and Footer as ContentLayout, and
+// centers a compact error card in between.
+import Layout from './Layout.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  code: string;
+  heading: string;
+  message: string;
+}
+
+const { title, description, code, heading, message } = Astro.props;
+---
+
+<Layout title={title} description={description} noindex={true}>
+  <div class="flex min-h-dvh flex-col bg-canvas-soft-2">
+    <!-- Header -->
+    <header class="flex h-13 shrink-0 items-center justify-between border-b border-hairline bg-canvas-soft px-4 sm:px-6">
+      <a href="/" class="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-ink">
+        <span class="grid h-6 w-6 place-items-center rounded-md bg-ink text-canvas">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16M4 12h11M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        TeleprompterLab
+      </a>
+      <button id="theme-toggle" type="button"
+        class="grid h-8 w-8 place-items-center rounded-md border border-hairline bg-canvas text-body transition-colors hover:bg-canvas-soft-2 hover:text-ink"
+        aria-label="Toggle dark mode">
+        <svg class="theme-ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="theme-ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <!-- Content -->
+    <main class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+      <p class="font-mono text-sm font-medium tracking-wide text-mute">{code}</p>
+      <h1 class="mt-4 text-4xl font-semibold tracking-tight text-ink sm:text-5xl sm:tracking-[-0.5px]">{heading}</h1>
+      <p class="mt-4 max-w-md text-pretty text-base leading-relaxed text-body">{message}</p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a href="/" class="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-canvas transition-opacity hover:opacity-90">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back to teleprompter
+        </a>
+        <a href="/contact" class="inline-flex items-center gap-2 rounded-md border border-hairline bg-canvas px-4 py-2.5 text-sm font-medium text-body transition-colors hover:bg-canvas-soft-2 hover:text-ink">
+          Contact support
+        </a>
+      </div>
+    </main>
+
+    <Footer />
+  </div>
+</Layout>
+
+<style is:global>
+  /* Dark-mode toggle icon swap (same behavior as ContentLayout). */
+  .theme-ico-sun { display: none; }
+  .theme-ico-moon { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-ico-sun { display: block; }
+    :root:not([data-theme="light"]) .theme-ico-moon { display: none; }
+  }
+  :root[data-theme="dark"] .theme-ico-sun { display: block; }
+  :root[data-theme="dark"] .theme-ico-moon { display: none; }
+</style>
+
+<script>
+  // Light / dark toggle — identical behavior to the homepage. The pre-paint
+  // script in Layout.astro has already applied any saved choice to <html>.
+  (() => {
+    const THEME_KEY = 'teleprompterlab:theme';
+    const root = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const meta = document.getElementById('theme-color-meta');
+    if (!toggle) return;
+
+    const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const current = () => root.getAttribute('data-theme') || (prefersDark() ? 'dark' : 'light');
+
+    function apply(theme: string) {
+      root.setAttribute('data-theme', theme);
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#ffffff');
+      toggle!.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+
+    apply(current());
+    toggle.addEventListener('click', () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+    });
+  })();
+</script>

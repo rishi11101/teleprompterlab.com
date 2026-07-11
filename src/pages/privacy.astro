@@ -1,0 +1,91 @@
+---
+import ContentLayout from '../layouts/ContentLayout.astro';
+---
+
+<ContentLayout
+  title="Privacy Policy — TeleprompterLab"
+  description="How TeleprompterLab handles your data. Short version: your script stays on your device, we don't run ads or trackers, and we never record your voice."
+  heading="Privacy Policy"
+  lead="TeleprompterLab is built to be private. Your script stays on your device, we don't require an account, and we don't run ads or third-party trackers. This page explains the details."
+  updated="July 11, 2026"
+>
+  <h2>The short version</h2>
+  <ul>
+    <li>We do <strong>not</strong> ask you to create an account or give us any personal information.</li>
+    <li>Your script and settings are stored only in <strong>your own browser</strong>, not on our servers.</li>
+    <li>We do <strong>not</strong> run advertising, analytics, or third-party tracking cookies.</li>
+    <li>Voice scroll uses your browser's built-in speech recognition. We never receive, record, or store your audio.</li>
+  </ul>
+
+  <h2>Information we collect</h2>
+  <p>
+    TeleprompterLab is a client-side tool that runs entirely in your browser. We do not operate accounts,
+    and we do not collect names, email addresses, or payment information through the app. We do not sell or
+    share personal information, because we do not collect it in the first place.
+  </p>
+
+  <h2>Data stored on your device</h2>
+  <p>
+    To make the tool useful, we save a few things in your browser's <strong>local storage</strong>. This
+    data lives only on the device you are using and is never transmitted to us:
+  </p>
+  <ul>
+    <li><strong>Your script text</strong>, so it is still there when you come back.</li>
+    <li><strong>Your settings</strong> — speed, font size, width, line height, theme, mirror/flip, scroll mode, and similar preferences.</li>
+    <li><strong>Your light/dark theme choice</strong> for the site.</li>
+  </ul>
+  <p>
+    You can remove this at any time using the <em>Clear script</em> and <em>Reset settings</em> controls in
+    the app, or by clearing your browser's site data for teleprompterlab.com.
+  </p>
+
+  <h2>Voice scroll and your microphone</h2>
+  <p>
+    Voice scroll is optional. When you turn it on, TeleprompterLab uses your browser's built-in Web Speech
+    API to follow along as you read. Depending on your browser, the audio may be processed on your device or
+    sent to your browser vendor's speech service (for example, Google's service in Chrome) to be converted
+    to text. That processing is governed by your browser vendor's own privacy policy.
+    <strong>TeleprompterLab itself never receives, records, or stores your audio</strong>, and we only use
+    the recognized words to move the script to the right place. Your microphone is released as soon as you
+    pause or leave voice mode.
+  </p>
+
+  <h2>Cookies and analytics</h2>
+  <p>
+    We do not use advertising cookies or third-party analytics or tracking scripts. The local storage
+    described above is functional, not for tracking, and stays on your device.
+  </p>
+
+  <h2>Third-party resources</h2>
+  <p>
+    The site loads a web font (Geist) from Google Fonts. When your browser requests that font, Google may
+    receive your IP address and standard request information, as it would for any resource loaded from
+    Google's servers. This is used only to deliver the font. See
+    <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google's Privacy Policy</a>
+    for details on how Google handles such requests.
+  </p>
+
+  <h2>Data security</h2>
+  <p>
+    The site is served over HTTPS. Because your script and settings never leave your device, the most
+    important safeguard is the security of the device and browser you use.
+  </p>
+
+  <h2>Children's privacy</h2>
+  <p>
+    TeleprompterLab is a general-audience tool and is not directed to children under 13. We do not knowingly
+    collect personal information from anyone, including children.
+  </p>
+
+  <h2>Changes to this policy</h2>
+  <p>
+    We may update this Privacy Policy from time to time. When we do, we will revise the "Last updated" date
+    at the top of this page. Continued use of the site after a change means you accept the updated policy.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    Questions about privacy? Reach us through our <a href="/contact">contact page</a> or email
+    <a href="mailto:hello@teleprompterlab.com">hello@teleprompterlab.com</a>.
+  </p>
+</ContentLayout>
