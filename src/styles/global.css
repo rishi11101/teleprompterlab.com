@@ -4,9 +4,11 @@
    TeleprompterLab — design tokens (Vercel-inspired, see DESIGN.md)
    ───────────────────────────────────────────────────────────── */
 @theme {
-  /* Fonts */
-  --font-sans: "Geist", "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Fonts — self-hosted via Astro's fonts API (see astro.config.mjs). The
+     generated --font-geist / --font-geist-mono variables already include the
+     optimized metric-matched fallback chain, so we reference them directly. */
+  --font-sans: var(--font-geist), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Surfaces & ink */
   --color-canvas: #ffffff;

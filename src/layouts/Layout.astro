@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets';
 import '../styles/global.css';
 
 export interface Props {
@@ -13,14 +14,18 @@ const {
   noindex = false,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://teleprompterlab.com').href;
-const ogImage = new URL('/og.png', Astro.site ?? 'https://teleprompterlab.com').href;
+// Always emit a trailing slash so the canonical matches the URL Cloudflare
+// Pages actually serves for directory routes. Root ('/') already ends in '/'.
+const path = Astro.url.pathname;
+const canonicalPath = path.endsWith('/') ? path : `${path}/`;
+const canonical = new URL(canonicalPath, Astro.site ?? 'https://teleprompterlab.com').href;
+const ogImage = new URL('/og-image.png', Astro.site ?? 'https://teleprompterlab.com').href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'TeleprompterLab',
-  url: 'https://teleprompterlab.com',
+  url: 'https://teleprompterlab.com/',
   applicationCategory: 'MultimediaApplication',
   operatingSystem: 'Any',
   description,
@@ -94,13 +99,10 @@ const jsonLd = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content="TeleprompterLab — a free online teleprompter running in a browser" />
 
-    <!-- Fonts: Geist (sans) + Geist Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts: Geist (sans) + Geist Mono — self-hosted via Astro's fonts API.
+         Emits the @font-face + preload links; served from our own domain. -->
+    <Font cssVariable="--font-geist" preload />
+    <Font cssVariable="--font-geist-mono" preload />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 

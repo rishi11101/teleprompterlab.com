@@ -1,8 +1,8 @@
 ---
 import ContentLayout from '../layouts/ContentLayout.astro';
 
-// Change this to your real inbox. It's used for both the mailto link and the form.
-const CONTACT_EMAIL = 'hello@teleprompterlab.com';
+// Change this to your real inbox. It's used for the mailto link.
+const CONTACT_EMAIL = 'contact@teleprompterlab.com';
 ---
 
 <ContentLayout
@@ -19,62 +19,9 @@ const CONTACT_EMAIL = 'hello@teleprompterlab.com';
     <a href={`mailto:${CONTACT_EMAIL}`} class="font-medium">{CONTACT_EMAIL}</a>
   </p>
 
-  <h2>Send a message</h2>
-  <p>
-    Prefer a form? Fill this out and it will open your email app with everything ready to send.
-  </p>
-
-  <form id="contact-form" class="not-prose mt-4 max-w-lg space-y-4" data-email={CONTACT_EMAIL}>
-    <div>
-      <label for="cf-name" class="block text-sm font-medium text-ink">Name</label>
-      <input id="cf-name" name="name" type="text" autocomplete="name"
-        class="mt-1.5 w-full rounded-lg border border-hairline bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mute focus:border-link"
-        placeholder="Your name" />
-    </div>
-    <div>
-      <label for="cf-email" class="block text-sm font-medium text-ink">Your email</label>
-      <input id="cf-email" name="email" type="email" autocomplete="email"
-        class="mt-1.5 w-full rounded-lg border border-hairline bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mute focus:border-link"
-        placeholder="you@example.com" />
-    </div>
-    <div>
-      <label for="cf-message" class="block text-sm font-medium text-ink">Message</label>
-      <textarea id="cf-message" name="message" rows="5" required
-        class="mt-1.5 w-full resize-y rounded-lg border border-hairline bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none transition-colors placeholder:text-mute focus:border-link"
-        placeholder="How can we help?"></textarea>
-    </div>
-    <button type="submit"
-      class="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-canvas transition-all hover:scale-[1.02] hover:bg-ink-hover active:scale-100">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Open email
-    </button>
-  </form>
-
   <h2>Looking for a quick answer?</h2>
   <p>
     Many common questions — importing scripts, using your phone as a teleprompter, voice scroll, and mirror
     mode — are covered in the <a href="/#faq">FAQ on our homepage</a>.
   </p>
 </ContentLayout>
-
-<script>
-  // No backend — the form composes a message and hands it to the visitor's
-  // email client via a mailto: link. Nothing is sent to or through our servers.
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  if (form) {
-    const email = form.dataset.email || '';
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const data = new FormData(form);
-      const name = String(data.get('name') || '').trim();
-      const from = String(data.get('email') || '').trim();
-      const message = String(data.get('message') || '').trim();
-      if (!message) return;
-
-      const subject = `TeleprompterLab contact${name ? ` from ${name}` : ''}`;
-      const bodyLines = [message, '', '—', name && `Name: ${name}`, from && `Email: ${from}`].filter(Boolean);
-      const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
-      window.location.href = href;
-    });
-  }
-</script>
