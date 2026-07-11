@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://teleprompterlab.com/sitemap-index.xml
