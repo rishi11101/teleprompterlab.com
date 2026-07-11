@@ -846,10 +846,17 @@ const faqJsonLd = {
     transition: background-color .15s ease, transform .12s ease;
   }
   .dock-primary-btn:hover { background: color-mix(in srgb, var(--tp-fg) 24%, transparent); }
+  /* Play state (paused, ready to go): Vercel blue accent. Reverts to the neutral chip on Pause. */
+  .dock-primary-btn:not(.is-playing) {
+    color: #fff;
+    background: #0070f3;
+    border-color: #0070f3;
+  }
+  .dock-primary-btn:not(.is-playing):hover { background: #0761d1; border-color: #0761d1; }
   /* reserve the widest label ("Pause") so the play/pause pill never resizes → siblings stay put */
   #pp-label { display: inline-block; min-width: 3.4em; text-align: left; }
   /* "ready" pulse — draws the eye to Play while the teleprompter sits paused, before the first start */
-  @keyframes pp-ready { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tp-fg) 32%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } }
+  @keyframes pp-ready { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, #0070f3 55%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } }
   #playpause.ready { animation: pp-ready 1.8s ease-out infinite; }
   @media (prefers-reduced-motion: reduce) { #playpause.ready { animation: none; } }
   /* runtime dock: secondary circular icon button (restart) */
@@ -1213,13 +1220,15 @@ const faqJsonLd = {
     $('icon-pause').toggleAttribute('hidden', !playing);
     const ppLabel = $('pp-label');
     if (ppLabel) ppLabel.textContent = playing ? 'Pause' : 'Play';
+    // Blue accent on the Play state (paused); reverts to the neutral chip while playing (Pause).
+    playpauseEl.classList.toggle('is-playing', playing);
     // Voice mode: the mic follows only while playing — release it on pause.
     if (state.mode === 'voice') {
       if (playing) startVoice();
       else stopVoice();
     }
-    // On play: keep the bar visible briefly so the ▶→⏸ flip is seen, then slide it away.
-    if (playing) { stage.classList.remove('hide-ui'); scheduleHide(500); }
+    // On play: hide the bar immediately so scrolling begins with a clean, uncluttered screen.
+    if (playing) { playStartedAt = performance.now(); clearTimeout(hideTimer); stage.classList.add('hide-ui'); closePops(); }
     else showUI();
   }
 
@@ -1408,6 +1417,7 @@ const faqJsonLd = {
 
   // ─────────────────────────── Auto-hide controls ───────────────────────────
   let hideTimer = null;
+  let playStartedAt = 0; // timestamp of the last play-start, to swallow the wake events it triggers
   function showUI() {
     stage.classList.remove('hide-ui');
     clearTimeout(hideTimer);
@@ -1682,8 +1692,12 @@ const faqJsonLd = {
       if (!layoutPop.hidden || !modePop.hidden) { closePops(); return; }
       if (state.mode !== 'manual') togglePlay();
     });
+    // Pointer wakes the controls — but ignore the trailing events the play-click itself fires
+    // (the collapsing bar shifts layout under the cursor and emits a stray mousemove), so the
+    // immediate hide-on-play actually sticks instead of being re-revealed a tick later.
+    const wake = () => { if (playing && performance.now() - playStartedAt < 400) return; showUI(); };
     ['mousemove', 'touchstart', 'pointerdown'].forEach((ev) =>
-      stage.addEventListener(ev, showUI, { passive: true }));
+      stage.addEventListener(ev, wake, { passive: true }));
 
     // Wheel scrolling — active in Manual mode, or whenever paused (to preview / reposition)
     stage.addEventListener('wheel', (e) => {
