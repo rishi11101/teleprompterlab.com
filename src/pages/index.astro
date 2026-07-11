@@ -10,6 +10,28 @@ Open Settings to dial in your speed, font size, and width — or switch on mirro
 
 You're ready. Clear the box, drop in your own words, and go.`;
 
+// Voice-recognition languages for the Web Speech API (BCP-47 tags). "Auto" follows the
+// browser locale (unchanged default behaviour); the rest let a reader override when their
+// browser language differs from the language they're speaking. Order: Auto, then by reach.
+const voiceLangs = [
+  { code: 'auto',  label: 'Auto (browser language)' },
+  { code: 'en-US', label: 'English (US)' },
+  { code: 'en-GB', label: 'English (UK)' },
+  { code: 'es-ES', label: 'Spanish (Spain)' },
+  { code: 'es-MX', label: 'Spanish (Latin America)' },
+  { code: 'pt-BR', label: 'Portuguese (Brazil)' },
+  { code: 'fr-FR', label: 'French' },
+  { code: 'de-DE', label: 'German' },
+  { code: 'it-IT', label: 'Italian' },
+  { code: 'hi-IN', label: 'Hindi' },
+  { code: 'id-ID', label: 'Indonesian' },
+  { code: 'ja-JP', label: 'Japanese' },
+  { code: 'ko-KR', label: 'Korean' },
+  { code: 'zh-CN', label: 'Chinese (Mandarin)' },
+  { code: 'ar-SA', label: 'Arabic' },
+  { code: 'ru-RU', label: 'Russian' },
+];
+
 // FAQ — rendered as a visible accordion AND as FAQPage JSON-LD from this single source,
 // so the structured data always matches the on-page content (Google requires the match).
 const faqs = [
@@ -366,6 +388,16 @@ const faqJsonLd = {
         <p id="mode-hint" class="mt-2 text-xs text-mute">Scrolls at a steady speed you set.</p>
       </div>
 
+      <!-- Voice recognition language — shown only in Voice mode -->
+      <div id="voicelang-row" hidden>
+        <label for="d-voicelang" class="block text-sm font-medium text-ink">Voice language</label>
+        <select id="d-voicelang" data-select="voicelang"
+          class="mt-2 w-full rounded-md border border-hairline bg-canvas px-3 py-2 text-sm text-ink transition-colors focus:border-hairline-strong focus:outline-none">
+          {voiceLangs.map((l) => <option value={l.code}>{l.label}</option>)}
+        </select>
+        <p class="mt-2 text-xs text-mute">Match this to the language you'll speak. Auto uses your browser's language.</p>
+      </div>
+
       <!-- Speed (also primary control on mobile) -->
       <div>
         <div class="flex items-center justify-between">
@@ -623,6 +655,13 @@ const faqJsonLd = {
             <button data-choice="mode" data-value="voice" class="rt-seg" aria-pressed="false">Voice</button>
             <button data-choice="mode" data-value="auto" class="rt-seg" aria-pressed="true">Auto</button>
             <button data-choice="mode" data-value="manual" class="rt-seg" aria-pressed="false">Manual</button>
+          </div>
+          <div id="voicelang-row-rt" class="mt-5" hidden>
+            <label for="rt-voicelang" class="text-sm text-white/80">Voice language</label>
+            <select id="rt-voicelang" data-select="voicelang"
+              class="mt-2.5 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white focus:border-white/30 focus:outline-none">
+              {voiceLangs.map((l) => <option value={l.code} class="bg-neutral-900 text-white">{l.label}</option>)}
+            </select>
           </div>
           <div class="mt-5">
             <div class="flex items-center justify-between">
@@ -989,6 +1028,7 @@ const faqJsonLd = {
     text: '', speed: 140, fontsize: 56, width: 72, lineheight: 1.5, align: 'center',
     readline: 33, guide: true, countdown: false,
     font: 'sans', theme: 'dark', mirror: false, flip: false, mode: 'auto',
+    voicelang: 'auto', // 'auto' = follow navigator.language; otherwise a BCP-47 tag
   };
   const state = { ...defaults };
   const clamp = (v, [a, b]) => Math.min(b, Math.max(a, v));
@@ -1070,6 +1110,7 @@ const faqJsonLd = {
   // ─────────────────────────── Control sync ───────────────────────────
   function syncControls() {
     document.querySelectorAll('[data-bind]').forEach((el) => { el.value = state[el.dataset.bind]; });
+    document.querySelectorAll('[data-select]').forEach((el) => { el.value = state[el.dataset.select]; });
     document.querySelectorAll('[data-val]').forEach((el) => {
       const k = el.dataset.val;
       el.textContent = k === 'lineheight' ? Number(state[k]).toFixed(1) : state[k];
@@ -1238,6 +1279,9 @@ const faqJsonLd = {
     applyTextStyle();
     if (!stage.hidden && REFLOW.has(key)) layout(true);
     if (key === 'mode') applyMode();
+    // Changing the voice language while listening: respin the recognizer so the new
+    // language takes effect immediately (the reading position is preserved).
+    if (key === 'voicelang' && wantVoice) { hardStopVoice(); startVoice(); }
     syncControls();
     updateStats();
     save();
@@ -1292,6 +1336,8 @@ const faqJsonLd = {
     if (modeHintEl) modeHintEl.textContent = MODE_HINT[m];
     if (modeHintRtEl) modeHintRtEl.textContent = MODE_HINT_RT[m];
     if (modeBtnLabel) modeBtnLabel.textContent = m.charAt(0).toUpperCase() + m.slice(1);
+    $('voicelang-row')?.toggleAttribute('hidden', m !== 'voice');
+    $('voicelang-row-rt')?.toggleAttribute('hidden', m !== 'voice');
     $('mode-ic-voice')?.toggleAttribute('hidden', m !== 'voice');
     $('mode-ic-auto')?.toggleAttribute('hidden', m !== 'auto');
     $('mode-ic-manual')?.toggleAttribute('hidden', m !== 'manual');
@@ -1329,7 +1375,9 @@ const faqJsonLd = {
     const r = new SR();
     r.continuous = true;
     r.interimResults = true;
-    r.lang = navigator.language || 'en-US';
+    // 'auto' follows the browser locale (default); an explicit pick overrides it so a reader
+    // whose browser language differs from their spoken language still tracks accurately.
+    r.lang = (state.voicelang && state.voicelang !== 'auto') ? state.voicelang : (navigator.language || 'en-US');
     r.onstart = () => { voiceActive = true; if (wantVoice) setVoiceStatus('live', 'Listening…'); };
     r.onresult = onVoiceResult;
     r.onerror = (e) => {
@@ -1593,6 +1641,9 @@ const faqJsonLd = {
       if (el instanceof HTMLElement && el.dataset.bind) {
         state[el.dataset.bind] = Number(el.value);
         onSettingChange(el.dataset.bind);
+      } else if (el instanceof HTMLElement && el.dataset.select) {
+        state[el.dataset.select] = el.value; // string-valued (e.g. voice language)
+        onSettingChange(el.dataset.select);
       }
     });
     // Delegated clicks (choices + toggles)
