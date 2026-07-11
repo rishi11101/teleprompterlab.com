@@ -195,7 +195,7 @@ const faqJsonLd = {
             <span class="hidden sm:inline">Settings</span>
           </button>
           <button id="start" type="button"
-            class="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-canvas shadow-[0_6px_20px_-6px_rgba(0,0,0,.35)] transition-all hover:scale-[1.03] hover:bg-ink-hover hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,.45)] active:scale-100 sm:px-7">
+            class="group cta-ready inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-canvas shadow-[0_6px_20px_-6px_rgba(0,0,0,.35)] transition-all hover:scale-[1.03] hover:bg-ink-hover hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,.45)] active:scale-100 sm:px-7">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span class="sm:hidden">Open</span>
             <span class="hidden sm:inline">Open teleprompter</span>
@@ -898,6 +898,16 @@ const faqJsonLd = {
   @keyframes pp-ready { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, #0070f3 55%, transparent); } 70% { box-shadow: 0 0 0 8px transparent; } }
   #playpause.ready { animation: pp-ready 1.8s ease-out infinite; }
   @media (prefers-reduced-motion: reduce) { #playpause.ready { animation: none; } }
+  /* hero CTA "ready" pulse — same idea as the Play button: draw the eye to the primary
+     action on first load. Rides on ::after so the button's own drop shadow stays intact.
+     Uses --color-ink (the button's fill) so the ring reads in both light and dark themes. */
+  #start { position: relative; }
+  #start.cta-ready::after {
+    content: ""; position: absolute; inset: 0; border-radius: 9999px; pointer-events: none;
+    animation: cta-ready 2s ease-out 4;
+  }
+  @keyframes cta-ready { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ink) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 12px transparent; } }
+  @media (prefers-reduced-motion: reduce) { #start.cta-ready::after { animation: none; } }
   /* runtime dock: secondary circular icon button (restart) */
   .dock-icon-btn {
     color: var(--tp-fg);
@@ -1708,7 +1718,7 @@ const faqJsonLd = {
     overlay.addEventListener('click', closeDrawer);
 
     // Start + runtime actions
-    $('start').addEventListener('click', openStage);
+    $('start').addEventListener('click', () => { $('start').classList.remove('cta-ready'); openStage(); });
     $('exit').addEventListener('click', closeStage);
     $('edit-text').addEventListener('click', () => {
       closeStage();
